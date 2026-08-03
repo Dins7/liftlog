@@ -95,7 +95,13 @@
   --fs-sm:calc(11px*var(--ui-scale));--fs-md:calc(12px*var(--ui-scale));
   --fs-base:calc(13px*var(--ui-scale));--fs-lg:calc(14px*var(--ui-scale));
   --fs-xl:calc(15px*var(--ui-scale));--fs-2xl:calc(17px*var(--ui-scale));
-  --fs-input:max(16px,calc(16px*var(--ui-scale)));
+  /* Flat 16px, deliberately NOT scaled. 16px is the floor below which iOS Safari
+   zooms the viewport on input focus, so it can never go down. Letting it scale
+   *up* was the other half of the mistake: at Large the inputs hit 18px while
+   their labels stayed near 11px, so the Log form read as mismatched type. The
+   field is already the most prominent thing in a form by virtue of its box —
+   it does not need to win on size too. */
+--fs-input:16px;
   /* display sizes — Bebas Neue only */
   --fd-xs:calc(19px*var(--ui-scale));--fd-sm:calc(22px*var(--ui-scale));
   --fd-md:calc(24px*var(--ui-scale));--fd-lg:calc(26px*var(--ui-scale));
@@ -375,13 +381,22 @@ padding-top:env(safe-area-inset-top,0px);}
 /* Chip shrunk to sit inside a denser row (session cards, the day detail) where
    the full-size one crowds the title above it. */
 .workout-chip.sm{font-size:var(--fs-xs);padding:3px 10px}
-.chip-chest{background:rgba(255,82,82,0.12);color:#ff7878;border:1px solid rgba(255,82,82,0.2)}
-.chip-legs{background:rgba(255,140,58,0.12);color:#ff8c3a;border:1px solid rgba(255,140,58,0.2)}
-.chip-shoulders{background:rgba(45,212,191,0.13);color:#2dd4bf;border:1px solid rgba(45,212,191,0.22)}
-.chip-back{background:var(--purple-dim);color:var(--purple);border:1px solid var(--purple-line)}
-.chip-arms{background:rgba(90,180,255,0.12);color:var(--blue);border:1px solid rgba(90,180,255,0.2)}
-.chip-cardio{background:rgba(255,105,180,0.12);color:#ff69b4;border:1px solid rgba(255,105,180,0.2)}
-.chip-rest{background:rgba(80,80,90,0.12);color:var(--sub);border:1px solid var(--border2)}
+/* ── WORKOUT CHIPS ARE NEUTRAL ──
+   These used to carry six category hues, one per muscle group. Two problems,
+   both visible on the Today screen at once:
+
+   1. chip-chest was red, and red already means "trained today, not recovered"
+      in the dial, the heatmap and the day cells. So today's PLAN chip read as
+      an error state — the same hue saying two unrelated things one inch apart.
+   2. A workout name is already unambiguous as text. The hue encoded nothing
+      the label didn't, which is the definition of chrome, and the rule here is
+      that colour means measurement.
+
+   The class names stay so chipClass() and its four call sites keep working,
+   and Rest stays distinguishable by being dimmer rather than a different hue. */
+.chip-chest,.chip-legs,.chip-shoulders,.chip-back,.chip-arms,.chip-cardio{
+  background:var(--s3);color:var(--text2);border:1px solid var(--border2)}
+.chip-rest{background:rgba(80,80,90,0.12);color:var(--muted);border:1px solid var(--border)}
 .today-cta{margin-top:var(--sp-3);display:flex;gap:var(--sp-2)}
 
 /* ── WEEK STRIP ──
@@ -662,7 +677,12 @@ textarea{resize:none;line-height:1.5}
 .abs-row-main{flex:1}
 .abs-row-title{font-size:var(--fs-base);font-weight:var(--fw-bold)}
 .abs-row-sub{font-size:var(--fs-sm);color:var(--sub)}
-.abs-row-btn{flex-shrink:0;font-size:var(--fs-md);padding:9px 16px}
+/* width:auto is load-bearing. .btn-primary sets width:100%, which inside a flex
+   row resolves against the row, so the button demanded the card's full width and
+   flex-shrink:0 forbade it from giving any back. It overflowed the card's right
+   edge and squeezed .abs-row-main down to one word per line. Any button placed
+   in a flex row next to text needs this override. */
+.abs-row-btn{flex-shrink:0;width:auto;font-size:var(--fs-md);padding:9px 16px}
 /* Banner shown when an existing session is loaded into the log form. */
 .banner-title{font-size:var(--fs-base);font-weight:var(--fw-bold);color:var(--acc)}
 .banner-sub{font-size:var(--fs-sm);color:var(--sub);margin-top:var(--sp-05)}
@@ -841,8 +861,14 @@ svg.linechart{display:block;overflow:visible}
    --r-pill keeps it a pill if the type scale ever makes the toast taller. */
 .toast{position:fixed;bottom:140px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--s1);color:var(--text);border:1px solid var(--border2);font-weight:var(--fw-semi);font-size:var(--fs-base);padding:var(--sp-3) var(--sp-5);border-radius:var(--r-pill);opacity:0;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);z-index:500;pointer-events:none;white-space:nowrap;box-shadow:var(--elev-3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast.success{background:rgba(76,216,138,0.15);border-color:rgba(76,216,138,0.3);color:var(--green)}
-.toast.error{background:var(--red-dim);border-color:rgba(255,79,79,0.3);color:var(--red)}
+/* Both variants keep an OPAQUE surface and carry their meaning in the border and
+   text colour only. They used to tint the background at 0.15 / 0.12 alpha, which
+   is transparent enough that whatever card sat underneath showed straight
+   through — a fading toast over Recent Sessions read as a rendering artifact
+   floating on the page rather than as a notification. A message that appears
+   over arbitrary content cannot rely on the content behind it being dark. */
+.toast.success{background:var(--s2);border-color:rgba(76,216,138,0.45);color:var(--green)}
+.toast.error{background:var(--s2);border-color:rgba(255,79,79,0.45);color:var(--red)}
 
 /* ── PR CELEBRATION ── */
 .pr-confetti{position:fixed;inset:0;pointer-events:none;z-index:600;overflow:hidden}
@@ -2023,10 +2049,19 @@ function applySettingsFromPrefs(){
   const labels={A:'Split A · Sun Rest',B:'Split B · Sat Rest',C:'Custom Split'};
   const badge=document.getElementById('splitBadge');
   if(badge)badge.textContent=labels[p.split||'A']||'Split A';
-  // '#c8f135' was the old lime default that shipped selected, so treat it as
-  // "never chosen" and let the mono token stand. A different saved colour was
-  // an explicit pick and is still honoured.
-  if(p.accent&&p.accent!=='#c8f135'){
+  // An accent is only applied if it was chosen in THIS version of the app,
+  // marked by prefs.accentSet which setAccent() writes.
+  //
+  // Colour value alone cannot answer "did he choose this?". The pre-redesign
+  // app shipped a saved accent of its own (his was #4cd88a), which repainted
+  // all 88 chrome sites green — the mono redesign was invisible on device even
+  // though the stylesheet was correct. Excluding known-legacy hexes doesn't
+  // work either: five of the six swatches in the current picker are also in
+  // that legacy set, so choosing blue or purple today would be silently
+  // ignored. The flag distinguishes intent from coincidence; a pre-redesign
+  // prefs doc has no accentSet key, so it falls through to mono exactly once,
+  // and any pick from here on sets the flag and is honoured permanently.
+  if(p.accent&&p.accentSet){
     document.documentElement.style.setProperty('--acc',p.accent);
     document.documentElement.style.setProperty('--acc2',p.accent2||'#d6d6dd');
     document.documentElement.style.setProperty('--acc3',p.accent3||'#ffffff');
@@ -2082,7 +2117,9 @@ function hexToRgba(hex,a){
 function setAccent(el){
   document.querySelectorAll('.accent-swatch').forEach(s=>s.classList.remove('active'));
   el.classList.add('active');
-  const prefs={...getPrefs(),accent:el.dataset.acc,accent2:el.dataset.acc2,accent3:el.dataset.acc3};
+  // accentSet marks this as a deliberate pick in the current design, so it
+  // survives while a colour inherited from the pre-redesign app does not.
+  const prefs={...getPrefs(),accent:el.dataset.acc,accent2:el.dataset.acc2,accent3:el.dataset.acc3,accentSet:true};
   window._prefs=prefs;window._savePrefs(prefs);applySettingsFromPrefs();
 }
 function setFontSize(el){
