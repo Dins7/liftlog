@@ -3340,7 +3340,9 @@ function renderCalendar(){
     // ── all-time footer ──
     // The four stat boxes that used to sit above the calendar, folded into one
     // line underneath it. Gym days counts check-ins, which is the same
-    // definition the grid above uses, so the two can't disagree.    const allGymDays=Object.keys(gym).length;
+    // definition the grid above uses, so the two can't disagree.    
+    
+    const allGymDays=Object.keys(gym).length;
     const allSessions=getSessions().length;
     const allSets=getSessions().reduce(
       (a,s)=>a+s.exercises.reduce((b,e)=>b+e.sets.length,0),0);
