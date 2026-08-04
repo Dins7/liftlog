@@ -201,21 +201,15 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-hei
    same job at 10px vs 11px with three different letter-spacings. They now
    share one definition and only override their own margins. */
 .section-title,.prog-card-title,.weekly-vol-title,.settings-label,
-.ex-name,.timer-label,.rpe-label,.gym-timer-label,
+.ex-name,.timer-label,.rpe-label,
 .muscle-stat-label,label{
   font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--sub);
   text-transform:uppercase;letter-spacing:var(--ls-label);line-height:var(--lh-snug);
 }
-/* .day-name is an eyebrow in spirit but not in size: the week strip is a dense
-   7-across row and the label scale would force the chips wider. It sets its own
-   size, spacing and colour in the WEEK STRIP block, so it is deliberately NOT
-   in the group above — it was listed there plus given an override here, and
-   then restated a third time downstream, which meant the value documented in
-   this comment was not the one that shipped. */
 
 /* Display type — Bebas Neue. Single weight, so only size/spacing vary. */
 .form-heading,.modal-title,.tcard-day,.tcard-metric-val,.timer-display,
-.gts-time,.gym-timer-time,.muscle-stat-val,.logo,.auth-logo{
+.gts-time,.muscle-stat-val,.logo,.auth-logo{
   font-family:var(--font-display);line-height:var(--lh-display);
   font-weight:var(--fw-black);letter-spacing:var(--ls-display);
   /* Tabular figures: without this every timer tick and weight change
@@ -367,7 +361,9 @@ padding-top:env(safe-area-inset-top,0px);}
   letter-spacing:0.5px;text-transform:uppercase}
 .tcard-day{font-size:var(--fd-lg);letter-spacing:var(--ls-display);color:var(--acc);
   margin-top:2px;line-height:1}
-.tcard-workout{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)}
+/* .tcard-workout wrapped the split chip in a flex-wrap row back when the chip
+   shared that line with the abs dot and a rest note. The chip is the only
+   thing there now and .tcard-day already carries its own spacing. */
 
 /* Streak. Fire emoji plus a number, top-right, no badge or pill — it rewards
    logging, so it sits in the corner rather than competing with the workout
@@ -393,21 +389,48 @@ padding-top:env(safe-area-inset-top,0px);}
 .tcard-sub{font-size:var(--fs-sm);color:var(--sub);margin-top:var(--sp-2)}
 .tcard-sub b{color:var(--text2);font-weight:var(--fw-semi)}
 
+/* Two columns of secondary context — Recovering and Tomorrow. Stacked as full
+   width lines they left a hole in the middle of the card and then crowded the
+   button; side by side they use the width the card already has. */
+.tcard-meta{display:flex;gap:var(--sp-4);margin-top:var(--sp-3);min-width:0}
+.tcard-meta-col{flex:1;min-width:0}
+.tcard-meta-val{font-size:var(--fs-sm);color:var(--text2);margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 /* Session progress. The only bar on the card, and it measures something. */
 .tcard-bar{height:3px;border-radius:2px;background:rgba(255,255,255,0.07);
   margin-top:var(--sp-3);overflow:hidden}
 .tcard-bar-fill{height:100%;border-radius:2px;background:var(--rec-ready);
   transition:width 0.4s cubic-bezier(0.4,0,0.2,1)}
 
-/* Footer buttons. width:auto is load-bearing: .btn-primary sets width:100%,
-   which inside a flex row resolves against the row and overflows it. This is
-   the exact bug that shipped on the abs row. flex:1 + min-width:0 lets two
-   buttons share the width and lets a long label ellipsize instead of pushing
-   its sibling off the card. */
-.tcard-foot{display:flex;gap:var(--sp-2);align-items:center}
-.tcard-foot .btn-primary,.tcard-foot .btn-ghost{
-  width:auto;flex:1;min-width:0;white-space:nowrap;overflow:hidden;
-  text-overflow:ellipsis;padding:10px 12px}
+/* Footer. width:auto is load-bearing: .btn-primary sets width:100%, which
+   inside a flex row resolves against the row and overflows it — the bug that
+   shipped on the abs row. flex:0 1 auto (not flex:1) is the second half: with
+   flex:1 a lone button stretched the full card width and read as a green
+   banner rather than something pressable. */
+.tcard-foot{display:flex;gap:var(--sp-2);align-items:center;margin-top:var(--sp-3)}
+.tcard-btn{width:auto;flex:0 1 auto;min-width:0;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;padding:9px 16px;font-size:var(--fs-sm)}
+/* The idle CTA carries the longest label, so it may take the room it needs —
+   but it stops short of the edge so the card never looks like a toolbar. */
+.tcard-btn.is-cta{max-width:62%}
+
+/* Abs as a chip, pushed to the trailing edge. It was a full-width panel with a
+   title, a subtitle and a primary button: three lines of chrome for one bit of
+   state, and the button in it was the width:100%-in-a-flex-row bug. */
+.tcard-chip{margin-left:auto;flex-shrink:0;display:inline-flex;align-items:center;
+  gap:6px;padding:8px 12px;border-radius:var(--r-pill);
+  border:1px solid var(--border2);background:transparent;
+  color:var(--sub);font-size:var(--fs-sm);font-weight:var(--fw-semi);
+  font-family:var(--font-sans);cursor:pointer;transition:var(--transition)}
+.tcard-chip-dot{width:6px;height:6px;border-radius:50%;
+  background:var(--border2);transition:var(--transition)}
+/* --purple / --purple-line are the abs colour everywhere else (the calendar dot
+   and the legend swatch). There is no --abs token; naming one here would have
+   been an undefined var(), which drops the whole declaration silently. */
+.tcard-chip.is-on{color:var(--purple);border-color:var(--purple-line)}
+.tcard-chip.is-on .tcard-chip-dot{background:var(--purple)}
+.tcard-chip:active{transform:var(--btn-press)}
 
 .workout-chip{font-size:var(--fs-sm);font-weight:var(--fw-bold);padding:var(--sp-1) var(--sp-3);border-radius:var(--r-pill);letter-spacing:0.4px;display:inline-block;transition:var(--transition)}
 /* Chip shrunk to sit inside a denser row (session cards, the day detail) where
@@ -430,57 +453,15 @@ padding-top:env(safe-area-inset-top,0px);}
   background:var(--s3);color:var(--text2);border:1px solid var(--border2)}
 .chip-rest{background:rgba(80,80,90,0.12);color:var(--muted);border:1px solid var(--border)}
 
-/* ── ROWS BELOW THE CARD ──
-   Abs, the override control and tomorrow's workout. Same width as the card and
-   the same radius family, so they read as attached to it rather than as three
-   unrelated cards. A tappable row gets .is-tap for the press feedback. */
-.trow{display:flex;align-items:center;gap:var(--sp-3);width:100%;
-  padding:var(--row-pad);margin-bottom:var(--sp-2);
-  background:var(--surf-card);border:1px solid var(--border);border-radius:var(--r-sm);
-  text-align:left;font-family:var(--font-sans);color:var(--text)}
-.trow.is-tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:var(--transition)}
-.trow.is-tap:active{transform:scale(0.99);background:var(--s2)}
-.trow-main{flex:1;min-width:0}
-.trow-title{font-size:var(--fs-base);font-weight:var(--fw-semi);color:var(--text)}
-.trow-sub{font-size:var(--fs-sm);color:var(--sub);margin-top:1px}
-.trow-val{flex-shrink:0;font-size:var(--fs-sm);color:var(--text2);font-weight:var(--fw-semi)}
-.trow-chev{flex-shrink:0;color:var(--muted)}
-.trow.done{border-color:rgba(49,224,139,0.28);background:rgba(49,224,139,0.05)}
-.trow.done .trow-title{color:var(--rec-ready)}
+/* ── ATTACHED ROWS — REMOVED ──
+   .trow* styled the three rows that sat below the Today card: abs, the
+   per-date override, and tomorrow's workout. All three are inside the card
+   now — tomorrow as the second .tcard-meta column, abs as a .tcard-chip in
+   the foot — and the override was dropped outright: going off-schedule for
+   one day means the following days need rearranging too, which is what the
+   Custom Split editor is for. Correcting a PAST day still works, from the
+   calendar's day sheet where the date is already chosen. */
 
-/* ── WEEK STRIP ──
-   Shares one day-cell language with the month calendar: the day number sits in
-   a disc, a filled disc means "you went", a ring means today, and an abs dot
-   hangs below. Previously the strip used a bordered card with a glowing dot
-   while the calendar used a filled numeral — two vocabularies for the same
-   fact, on two screens. The disc geometry (28px, 50%) is deliberately identical
-   to .cal-num so the week strip reads as a zoomed-in slice of the month. */
-.week-strip{display:flex;gap:var(--sp-1);margin-bottom:var(--stack)}
-.day-chip{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;
-  gap:var(--sp-1);padding:var(--sp-2) 2px var(--sp-3);border-radius:var(--r-sm);
-  border:1px solid transparent;background:transparent;cursor:pointer;
-  transition:var(--transition);position:relative}
-.day-chip:active{background:var(--s2)}
-.day-name{font-size:var(--fs-2xs);font-weight:var(--fw-bold);color:var(--muted);
-  text-transform:uppercase;letter-spacing:0.8px}
-/* The disc. Same size and shape as .cal-num. */
-.day-num{width:28px;height:28px;flex-shrink:0;display:inline-flex;align-items:center;
-  justify-content:center;border-radius:50%;font-family:var(--font-mono);
-  font-size:var(--fs-base);font-weight:var(--fw-semi);color:var(--text);
-  font-variant-numeric:tabular-nums;transition:var(--transition)}
-/* Went to the gym — the one filled state, matching .cal-cell.gym .cal-num. */
-.day-chip.has-log .day-num{background:var(--acc);color:var(--bg);font-weight:var(--fw-bold)}
-/* Today is a ring, never a fill, so "today" and "went" can both show at once. */
-.day-chip.today .day-num{box-shadow:0 0 0 2px var(--acc3)}
-.day-chip.today.has-log .day-num{box-shadow:0 0 0 2px var(--text)}
-.day-chip.today .day-name{color:var(--text)}
-.day-chip.rest-day .day-num{color:var(--muted)}
-.day-chip.future .day-num{color:var(--muted)}
-/* Scheduled split, abbreviated with the same CAL_SHORT table the month uses. */
-.day-split{font-size:8px;line-height:1.15;font-weight:var(--fw-semi);color:var(--sub);
-  text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.day-chip.today .day-split{color:var(--text2)}
-.day-chip.rest-day .day-split{color:var(--muted)}
 
 /* ── SECTION TITLE ──
    Spec now comes from the eyebrow group above; only rhythm lives here. */
@@ -719,17 +700,12 @@ textarea{resize:none;line-height:1.5}
 .empty-state-icon{display:flex;margin-bottom:var(--sp-3);color:var(--muted)}
 .empty-state-title{font-size:var(--fs-2xl);font-weight:var(--fw-bold);color:var(--text2);margin-bottom:var(--sp-1)}
 /* Rest-day notice on the Today card. */
-/* Abs card. The row is a label block plus a Done/Undo button. */
-.abs-row{display:flex;align-items:center;gap:var(--sp-3);width:100%}
-.abs-row-main{flex:1}
-.abs-row-title{font-size:var(--fs-base);font-weight:var(--fw-bold)}
-.abs-row-sub{font-size:var(--fs-sm);color:var(--sub)}
-/* width:auto is load-bearing. .btn-primary sets width:100%, which inside a flex
-   row resolves against the row, so the button demanded the card's full width and
-   flex-shrink:0 forbade it from giving any back. It overflowed the card's right
-   edge and squeezed .abs-row-main down to one word per line. Any button placed
-   in a flex row next to text needs this override. */
-.abs-row-btn{flex-shrink:0;width:auto;font-size:var(--fs-md);padding:9px 16px}
+/* The abs strip's CSS lived here: a full-width card holding a title, a subtitle
+   and a Done/Undo button, sitting below the Today card. It is a chip inside the
+   card foot now (.tcard-chip), so all five rules are gone.
+   The width:auto lesson they taught is not: .btn-primary sets width:100%, which
+   inside a flex row resolves against the ROW and overflows it. That override now
+   lives on .tcard-btn, where the foot's buttons need exactly the same thing. */
 /* Banner shown when an existing session is loaded into the log form. */
 .banner-title{font-size:var(--fs-base);font-weight:var(--fw-bold);color:var(--acc)}
 .banner-sub{font-size:var(--fs-sm);color:var(--sub);margin-top:var(--sp-05)}
@@ -838,43 +814,43 @@ textarea{resize:none;line-height:1.5}
 .cal-nav-btn{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;background:var(--s2);border:1px solid var(--border);border-radius:11px;color:var(--sub);cursor:pointer;transition:var(--transition);position:relative}
 .cal-nav-btn:active{transform:scale(0.9)}
 .cal-nav-btn[disabled]{opacity:0.3;pointer-events:none}
-.cal-stats{display:flex;gap:var(--sp-2);margin-bottom:var(--sp-3)}
-.cal-stat{flex:1;background:var(--s2);border:1px solid var(--border);border-radius:var(--r-sm);padding:var(--sp-2) var(--sp-3)}
-.cal-stat-val{font-size:20px;font-weight:var(--fw-bold);font-family:var(--font-mono);letter-spacing:-0.5px;line-height:1.1}
-.cal-stat-label{font-size:10px;color:var(--sub);text-transform:uppercase;letter-spacing:.6px;margin-top:3px}
-.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:var(--sp-1)}
+.cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:var(--sp-2)}
 .cal-dow span{text-align:center;font-size:10px;font-weight:var(--fw-bold);color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-.cal-cell{aspect-ratio:1/1.18;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding-top:4px;border-radius:10px;cursor:pointer;transition:var(--transition);position:relative;overflow:hidden}
+
+/* ── MONTH CELL ──
+   Square, and it holds a number and up to two dots — nothing else. It used to
+   carry an 8px split label under the number, which at seven cells across a
+   375pt screen is ~47px of width for a word like "Chest + Biceps": it was
+   ellipsed to noise, and it was the reason the cell needed a 1/1.18 ratio and
+   an overflow budget to stay honest. The workout is one tap away in the day
+   sheet, where there is room to spell it out.
+
+   A gym day is a tint on the whole cell plus an accent numeral, not a filled
+   disc. The disc was the heaviest mark on the screen and it fought with the
+   today ring for the same 28px, so a day that was both read as neither. Tint
+   and numeral stack cleanly: the month's attendance pattern is legible at a
+   glance from the tinted blocks alone. */
+.cal-cell{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;border-radius:10px;cursor:pointer;
+  transition:var(--transition);position:relative}
 .cal-cell.empty{pointer-events:none}
-.cal-num{width:28px;height:28px;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;font-size:13px;font-weight:var(--fw-semi);color:var(--text);font-variant-numeric:tabular-nums}
-.cal-cell.gym .cal-num{background:var(--acc);color:#0a0a0b;font-weight:var(--fw-bold)}
-.cal-cell.today .cal-num{box-shadow:0 0 0 2px var(--acc3)}
-.cal-cell.today.gym .cal-num{box-shadow:0 0 0 2px var(--text)}
-.cal-cell.future .cal-num{color:var(--muted)}
-.cal-cell.rest .cal-num{color:var(--muted)}
-/* One line, with an ellipsis. The cell's 1/1.18 ratio leaves ~10-13px under the
-   day number on a 375-390pt screen, which is room for exactly one 8px line — a
-   2-line clamp promised a second line the box could never show, and cut it
-   without a mark. One line also matches .day-split in the week strip, so the
-   same day reads the same way in both places. */
-.cal-lbl{font-size:8px;line-height:1.15;font-weight:var(--fw-semi);color:var(--sub);text-align:center;max-width:100%;padding:0 1px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;word-break:break-word}
-.cal-cell.gym .cal-lbl{color:var(--acc)}
-/* One abs marker for both the week strip and the month grid. */
-.cal-abs-dot,.day-abs-dot{position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--purple)}
+.cal-num{display:inline-flex;align-items:center;justify-content:center;
+  width:26px;height:26px;border-radius:50%;font-size:13px;
+  font-weight:var(--fw-semi);color:var(--text2);font-variant-numeric:tabular-nums}
+.cal-cell.gym{background:var(--acc-dim)}
+.cal-cell.gym .cal-num{color:var(--acc);font-weight:var(--fw-bold)}
+.cal-cell.today .cal-num{box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--text)}
+.cal-cell.future .cal-num,.cal-cell.rest .cal-num{color:var(--muted)}
+/* Markers. A row rather than absolute positioning, so two dots centre as a
+   pair instead of stacking on the same 4px. */
+.cal-dots{display:flex;gap:3px;height:4px;align-items:center}
+.cal-dot{width:4px;height:4px;border-radius:50%}
+.cal-dot.is-gym{background:var(--acc)}
+.cal-dot.is-abs{background:var(--purple)}
 .cal-cell:active{background:var(--s2)}
-.cal-legend{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-top:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--border)}
-.cal-legend-item{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--sub)}
-.cal-legend-swatch{width:10px;height:10px;border-radius:50%;flex-shrink:0}
-/* The legend is a key, so each swatch must be the *same* declaration as the
-   thing it explains — not a copy of its colour. Copies drift: the abs swatch
-   used to be a hardcoded #b87dff next to a dot painted var(--purple). */
-.cal-legend-swatch.is-gym{background:var(--acc)}
-.cal-legend-swatch.is-none{background:var(--s3)}
-.cal-legend-swatch.is-abs{background:var(--purple)}
-/* abs today card */
-.abs-today{display:flex;align-items:center;padding:var(--row-pad);background:var(--s2);border:1px solid var(--purple-line);border-radius:var(--r-sm)}
-.abs-today.done{border-color:rgba(76,216,138,0.3);background:rgba(76,216,138,0.06)}
+/* .abs-today was the abs panel on the Today screen — a bordered row with its
+   own done state. Abs is a chip in the card foot now (.tcard-chip). */
 /* abs day picker */
 .abs-day-row{display:flex;gap:var(--sp-2);margin-top:var(--sp-2)}
 .abs-day{flex:1;text-align:center;padding:var(--sp-2) 0;background:var(--s2);border:1px solid var(--border);border-radius:var(--r-sm);font-size:var(--fs-sm);font-weight:var(--fw-bold);color:var(--muted);cursor:pointer;transition:var(--transition);user-select:none;-webkit-user-select:none}
@@ -900,13 +876,16 @@ textarea{resize:none;line-height:1.5}
    now one line in the calendar's own footer (.cal-alltime), next to the month
    they total, and the streak lives on the Today card where it can act on you. */
 
-/* All-time totals, in the calendar footer. Deliberately quiet: --fs-sm text,
-   no display face, no accent — these are reference numbers you glance at, not
-   a headline. The month stats above them keep the display treatment. */
+/* Footer lines under the grid: the month you're looking at, then all time.
+   Deliberately quiet: --fs-sm text, no display face, no accent — these are
+   reference numbers you glance at, not a headline. */
 .cal-alltime{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);
   margin-top:var(--sp-3);padding-top:var(--sp-3);
   border-top:1px solid var(--border);
   font-size:var(--fs-sm);color:var(--sub)}
+/* Two of these stack, and two full rules would draw two rules and two gaps —
+   the second line is a continuation of the first, so it gets neither. */
+.cal-alltime+.cal-alltime{margin-top:var(--sp-1);padding-top:0;border-top:none}
 .cal-alltime b{color:var(--text2);font-weight:var(--fw-semi);
   font-variant-numeric:tabular-nums}
 
@@ -1013,15 +992,10 @@ body.timer-active .view{padding-bottom:158px;}
 /* custom split editor */
 #customSplitEditor select{font-size:var(--fs-md);padding:7px 10px;background:var(--s2)}
 .split-opt#splitOptC .split-opt-sub{color:var(--orange)}
-/* session timer */
-.gym-timer-row{display:flex;align-items:center;gap:var(--sp-2);padding:var(--row-pad);background:var(--s2);border:1px solid var(--border);border-radius:var(--r-sm);margin-top:var(--sp-3)}
-.gym-timer-time{font-size:var(--fd-md);color:var(--acc);letter-spacing:2px;min-width:80px}
-/* .gym-timer-label — was the odd one out at 600 weight / .6px tracking;
-   now matches every other eyebrow in the app. */
-.gym-timer-btn{background:var(--acc);color:#000;border:none;border-radius:var(--r-xs);padding:7px 14px;font-size:var(--fs-md);font-weight:var(--fw-black);cursor:pointer;font-family:var(--font-sans);transition:var(--transition);white-space:nowrap}
-.gym-timer-btn:active{transform:scale(0.96);background:var(--acc2)}
-.gym-timer-btn.end{background:var(--red);color:#fff}
-.gym-timer-btn.end:active{background:#cc2222}
+/* .gym-timer-* was the standalone session-timer row on the Today screen. The
+   running clock is a metric inside the card now, and checking out is a foot
+   button, so the row and its own start/end buttons are gone. The global timer
+   strip (#globalTimerStrip) is a different element and stays. */
 /* compact gym widget on Today card */
 /* .gym-compact* removed with the Today card rebuild: the compact strip, and
    with it the pulsing .gym-compact-dot.live LED. Check in / out are now
@@ -1035,6 +1009,8 @@ body.timer-active .view{padding-bottom:158px;}
 .gym-hist-dur{font-size:var(--fs-md);font-weight:var(--fw-bold);color:var(--acc);font-family:var(--font-mono);flex-shrink:0}
 .gym-hist-del{background:transparent;border:none;color:var(--muted);cursor:pointer;padding:4px;flex-shrink:0;display:flex;align-items:center;transition:var(--transition)}
 .gym-hist-del:active{color:var(--red);transform:scale(0.9)}
+.show-more{display:block;width:100%;margin-top:var(--sp-2);padding:var(--sp-2);background:var(--s2);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--sub);font-size:var(--fs-sm);font-family:var(--font-sans);cursor:pointer;transition:var(--transition)}
+.show-more:active{background:var(--s3)}
 
 /* ── RPE SLIDER ── */
 .rpe-section{margin-top:var(--stack);padding:var(--card-pad-sm);background:var(--s2);border:1px solid var(--border);border-radius:var(--r-sm)}
@@ -1196,10 +1172,9 @@ body.timer-active .view{padding-bottom:158px;}
 
 <!-- TODAY -->
 <div class="view active" id="view-today">
-  <!-- Plain wrapper on purpose. renderToday() paints the .tcard plus its
-       attached rows inside; a card class here would double-frame them. -->
+  <!-- Plain wrapper on purpose. renderToday() paints the .tcard into it; a card
+       class here would double-frame the one element allowed its own surface. -->
   <div id="todayCard"></div>
-  <div class="week-strip" id="weekStrip"></div>
   <div class="section-title with-action">Recent Sessions<button onclick="forceReloadSessions()" id="reloadBtn" class="link-btn"><svg class="ic ic-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Refresh</button></div>
   <div id="recentList"></div>
 </div>
@@ -1280,16 +1255,13 @@ body.timer-active .view{padding-bottom:158px;}
         <button class="cal-nav-btn" id="calNextBtn" onclick="calShift(1)" aria-label="Next month"><svg class="ic" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg></button>
       </div>
     </div>
-    <div class="cal-stats" id="calStats"></div>
     <div class="cal-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
     <div class="cal-grid" id="calGrid"></div>
-    <div class="cal-legend">
-      <div class="cal-legend-item"><span class="cal-legend-swatch is-gym"></span>Checked in</div>
-      <div class="cal-legend-item"><span class="cal-legend-swatch is-none"></span>No check-in</div>
-      <div class="cal-legend-item"><span class="cal-legend-swatch is-abs"></span>Abs done</div>
-    </div>
-    <!-- All-time totals live in the calendar's footer, not in four separate
-         stat boxes above it. Same numbers, attached to the thing they total. -->
+    <!-- One line for the month you're looking at, one for all time. The three
+         stat boxes that used to sit above the grid said the same things in
+         20px mono and pushed the grid itself below the fold; the legend they
+         sat next to explained a colour code the cells no longer use. -->
+    <div class="cal-alltime" id="calMonthSummary"></div>
     <div class="cal-alltime" id="calAllTime"></div>
   </div>
   <div class="prog-card">
@@ -1655,7 +1627,7 @@ async function attachListeners(uid){
   if(!window._prefs) window._prefs={split:'A'};
   if(!window._prefs.split) window._prefs.split='A';
   applySettingsFromPrefs();
-  renderToday(); renderWeekStrip(); renderRecent();
+  renderToday(); renderRecent();
 
   // ── STEP 2: Direct fetch from Firestore — guaranteed load ──
   try{
@@ -1676,7 +1648,7 @@ async function attachListeners(uid){
       localStorage.setItem('ll_cache_prefs', JSON.stringify(window._prefs));
     }catch(e){}
     applySettingsFromPrefs();
-    renderToday(); renderWeekStrip(); renderRecent();
+    renderToday(); renderRecent();
     console.log('Loaded',window._sessions.length,'sessions from Firestore');
   }catch(e){ console.error('Step 2 load failed:', e); }
 
@@ -1878,7 +1850,7 @@ function setWeekendVariant(key,variant){
   window._prefs=prefs;
   try{localStorage.setItem('ll_cache_prefs',JSON.stringify(prefs));}catch(e){}
   window._savePrefs(prefs);
-  renderSplitModal();renderToday();renderWeekStrip();
+  renderSplitModal();renderToday();
 }
 
 function buildSplitDays(key){
@@ -1904,7 +1876,6 @@ const SPLITS=new Proxy({},{
     return undefined;
   }
 });
-const DAY_NAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const BASE_MACHINES={
   'Chest + Biceps':[{n:'Incline Chest Press Machine',m:'Upper Chest'},{n:'Flat Dual Smith Press',m:'Mid Chest'},{n:'Pec Fly Machine',m:'Overall Chest'},{n:'Incline Dumbbell Curl',m:'Biceps Long Head'},{n:'Preacher Curl Machine',m:'Biceps Short Head'}],
@@ -2048,7 +2019,6 @@ function addSwipeDelete(el,id){
 
       // Remove from in-memory sessions immediately for UI
       window._sessions=window._sessions.filter(s=>s.id!==id);
-      renderWeekStrip();
 
       // Cancel any previous undo
       if(_undoTimer){clearTimeout(_undoTimer);_undoTimer=null;}
@@ -2115,7 +2085,7 @@ function undoDelete(id){
   // Remove undo toast
   document.getElementById('undoToast')?.remove();
   // Re-render
-  renderToday();renderWeekStrip();renderRecent();
+  renderToday();renderRecent();
   toast('Session restored!','success');
 }
 
@@ -2247,7 +2217,7 @@ function saveAbsPrefs(prefs){
   try{localStorage.setItem('ll_cache_prefs',JSON.stringify(prefs));}catch(e){}
   window._savePrefs(prefs);
   applySettingsFromPrefs();
-  renderToday();renderWeekStrip();
+  renderToday();
   if(typeof renderCalendar==='function'&&currentView==='calendar')renderCalendar();
 }
 function toggleAbsEnabled(){
@@ -2272,7 +2242,7 @@ function toggleAbsDone(ds){
   window._prefs=prefs;
   try{localStorage.setItem('ll_cache_prefs',JSON.stringify(prefs));}catch(e){}
   window._savePrefs(prefs);
-  renderToday();renderWeekStrip();
+  renderToday();
   if(typeof renderCalendar==='function'&&currentView==='calendar')renderCalendar();
   toast(wasDone?'Abs unmarked':'Abs done ✓',wasDone?'':'success');
 }
@@ -2290,7 +2260,7 @@ function nav(v){
   document.getElementById('view-'+v)?.classList.add('active');
   document.getElementById('tab-'+v)?.classList.add('active');
   currentView=v;
-  if(v==='today'){renderToday();renderWeekStrip();renderRecent()}
+  if(v==='today'){renderToday();renderRecent()}
   if(v==='log'){initLogForm()}
   if(v==='progress'){renderProgress()}
   if(v==='prs'){renderPRs();populateExportSelect()}
@@ -2305,7 +2275,7 @@ function nav(v){
 // Firestore snapshot, so realtime sync threw on each update and the screen
 // stopped reflecting new data until a full reload.
 function refreshAllViews(){
-  if(currentView==='today'){renderToday();renderWeekStrip();renderRecent()}
+  if(currentView==='today'){renderToday();renderRecent()}
   else if(currentView==='progress')renderProgress();
   else if(currentView==='prs'){renderPRs();populateExportSelect()}
   else if(currentView==='body'){renderBwLog();renderHeatmap();renderWeeklyVolume()}
@@ -2369,19 +2339,18 @@ function recoveringSummary(){
 }
 
 // Abs card inside Today — only on days you selected, reminder until checked off.
-function absRowHtml(ds){
-  if(!absEnabled()||!isAbsDay(ds))return'';
+// Abs is a chip in the card's foot, not a strip below it. It was a full-width
+// panel with a title, a subtitle and a primary button — three lines of chrome to
+// carry one bit of state. As a chip it reads at a glance and toggles in place;
+// buildTodayFoot() creates it so the handler is bound, not interpolated.
+function absChipEl(ds){
+  if(!absEnabled()||!isAbsDay(ds))return null;
   const done=absDoneOn(ds);
-  return`
-  <div class="abs-today ${done?'done':''}" style="margin-top:12px">
-    <div class="abs-row">
-      <div class="abs-row-main">
-        <div class="abs-row-title">${done?'Abs done ✓':'Abs today'}</div>
-        <div class="abs-row-sub">${done?'Nice — core is covered':'Quick ab circuit, then mark it off'}</div>
-      </div>
-      <button class="${done?'btn-ghost':'btn-primary ripple-host'} abs-row-btn" onclick="toggleAbsDone('${ds}')">${done?'Undo':'Done'}</button>
-    </div>
-  </div>`;
+  const b=document.createElement('button');
+  b.className='tcard-chip'+(done?' is-on':'');
+  b.innerHTML=`<span class="tcard-chip-dot"></span>Abs${done?' ✓':''}`;
+  b.addEventListener('click',()=>toggleAbsDone(ds));
+  return b;
 }
 
 // Tonnage: weight x reps summed over every set. A bodyweight set (w===0)
@@ -2396,40 +2365,23 @@ function sessionVolume(s){
 // Fallback figure for the metric slot when there's no check-in time to show.
 function _fmtDurShort(sets){return sets+'';}
 
-// Override row — train something other than the scheduled split. Present on
-// every day including Rest, which replaces the old "Rest day 💤" panel and its
-// separate "Train anyway" button with one control that reads the same on all
-// seven days.
-//
-// Only the date is interpolated into the handler, never the workout name.
-// openOverrideModal() re-derives the workout from the date, so no display
-// string is ever concatenated into JS source — the failure mode that has
-// blanked this app before.
-function overrideRowHtml(ds,workout){
-  return`
-  <button class="trow is-tap" onclick="openOverrideModal('${ds}')">
-    <div class="trow-main">
-      <div class="trow-title">Change today's workout</div>
-      <div class="trow-sub">Currently ${esc(workout)}</div>
-    </div>
-    <svg class="ic trow-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
-  </button>`;
-}
+// The override row is gone. Training off-schedule for one day almost always
+// pushes the following days around too, so the real fix is editing the split
+// rather than patching a single date — he goes to Custom Split for that. The
+// per-date override mechanism itself stays: openOverrideModal() is still how a
+// past day gets corrected from the calendar.
 
-// Tomorrow's workout, so the split is visible one day ahead.
-function tomorrowRowHtml(ds){
+// Tomorrow's workout, as a column inside the card rather than a row beneath it.
+// Returns the label only; the caller places it.
+function tomorrowLabel(ds){
   const [y,m,d]=ds.split('-').map(Number);
   // Local date arithmetic. Date rolls the month/year over on its own; using
   // toISOString here would shift the day back at UTC+5:30.
   const t=new Date(y,m-1,d+1);
-  const tds=dateToStr(t);
-  const w=getWorkoutForDate(tds);
-  const dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][t.getDay()];
-  return`
-  <div class="trow">
-    <div class="trow-main"><div class="trow-title" style="font-weight:var(--fw-regular);color:var(--sub);font-size:var(--fs-sm)">Tomorrow · ${dn}</div></div>
-    <div class="trow-val">${w}</div>
-  </div>`;
+  return{
+    dn:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][t.getDay()],
+    workout:getWorkoutForDate(dateToStr(t))
+  };
 }
 
 function renderToday(){
@@ -2553,10 +2505,16 @@ function renderToday(){
         <div class="tcard-fill"></div>
         <div class="tcard-foot" id="tcardFoot"></div>`;
     } else {
-      // IDLE. What today is, what's still recovering, and how to start.
-      // Rest is stated as a fact in the eyebrow rather than framed as a panel
+      // IDLE. What today is, what's still recovering, what's coming tomorrow,
+      // and how to start. Rest is stated as a fact rather than framed as a panel
       // telling him to rest — the card looks the same on all seven days.
+      //
+      // Recovering and Tomorrow sit as two columns of one row. As stacked
+      // full-width lines they left a gap in the middle of the card and then
+      // collided with the button; side by side they fill the space the card
+      // actually has.
       const rec=recoveringSummary();
+      const tom=tomorrowLabel(ds);
       cardBody=`
         <div class="tcard-top">
           <div>
@@ -2564,24 +2522,28 @@ function renderToday(){
             <div class="tcard-day">${esc(isRest?'Rest':workout)}</div>
             <div class="tcard-sub">${
               isRest?'No session scheduled'
-                   :`${planned} exercise${planned===1?'':'s'} · ${weekSets} sets logged this week`}</div>
+                   :`${planned} exercise${planned===1?'':'s'} · ${weekSets} sets this week`}</div>
           </div>${streakChip}
         </div>
         <div class="tcard-fill"></div>
-        <div class="tcard-metrics" style="margin-top:0">
-          <div style="min-width:0">
+        <div class="tcard-meta">
+          <div class="tcard-meta-col">
             <div class="tcard-metric-label">Recovering</div>
-            <div class="tcard-sub" style="margin-top:2px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(rec.text)}</div>
+            <div class="tcard-meta-val">${esc(rec.text)}</div>
+          </div>
+          <div class="tcard-meta-col">
+            <div class="tcard-metric-label">Tomorrow · ${tom.dn}</div>
+            <div class="tcard-meta-val">${esc(tom.workout)}</div>
           </div>
         </div>
         <div class="tcard-foot" id="tcardFoot"></div>`;
     }
 
+    // Just the card. Abs, the override and tomorrow used to hang below it as
+    // three separate rows; abs is now a chip in the foot, tomorrow is a column
+    // inside the card, and the override moved to Custom Split.
     document.getElementById('todayCard').innerHTML=
-      `<div class="tcard${_gymSessionStart?' is-live':''}${isRest&&!_gymSessionStart?' is-rest':''}">${cardBody}</div>`
-      +absRowHtml(ds)
-      +overrideRowHtml(ds,workout)
-      +tomorrowRowHtml(ds);
+      `<div class="tcard${_gymSessionStart?' is-live':''}${isRest&&!_gymSessionStart?' is-rest':''}">${cardBody}</div>`;
 
     // Restart gym timer tick if session is active
     if(_gymSessionStart&&!_gymTimerInterval){
@@ -2615,83 +2577,20 @@ function renderToday(){
   }
 }
 
-// The current Mon–Sun week, in the same visual language as the month calendar.
-// Two deliberate changes from the old version:
-//  1. It shows the actual calendar week (Mon–Sun) instead of a rolling -3..+3
-//     window, so it lines up with getWeekRange() and with a row of the month
-//     grid. A rolling window meant "this week" meant two different spans
-//     depending on which screen you were looking at.
-//  2. A filled day = a gym CHECK-IN, matching the calendar and the monthly
-//     counts. It used to fill on a logged session, so a day you trained but
-//     didn't log read as a miss here while counting as a gym day there.
-function renderWeekStrip(){
-  const now=new Date();
-  const gym=gymLogByDate();
-  const absSet=new Set(absLog());
-  const overrides=getPrefs().dayOverrides||{};
-  const todayS=todayStr();
-  // Monday of the current week.
-  const mon=new Date(now);
-  mon.setDate(now.getDate()-((now.getDay()+6)%7));
-  let html='';
-  for(let i=0;i<7;i++){
-    const d=new Date(mon);d.setDate(mon.getDate()+i);
-    const ds=dateToStr(d);
-    const dow=d.getDay();
-    const workout=getWorkoutForDate(ds);
-    const isRest=workout==='Rest';
-    const isOverridden=!!overrides[ds];
-    const hasGym=!!gym[ds];
-    const isToday=ds===todayS;
-    const isFuture=ds>todayS;
-    const cls=['day-chip'];
-    if(isToday)cls.push('today');
-    if(isRest)cls.push('rest-day');
-    if(hasGym)cls.push('has-log');
-    if(isFuture)cls.push('future');
-    // Rest days say REST; everything else shows the abbreviated split, using
-    // the same CAL_SHORT table as the month grid.
-    const sub=isRest?'Rest':calShortLabel(workout);
-    html+=`<div class="${cls.join(' ')}" onclick="dayClick('${ds}','${workout}')" title="${workout}${isOverridden?' (custom)':''}">
-      <div class="day-name">${DAY_NAMES[dow]}${isOverridden?'·':''}</div>
-      <div class="day-num">${d.getDate()}</div>
-      <div class="day-split">${sub}</div>
-      ${absSet.has(ds)?'<span class="day-abs-dot"></span>':''}
-    </div>`;
-  }
-  document.getElementById('weekStrip').innerHTML=html;
-}
+// The week strip is gone. It restated what the Today card already says — today's
+// split and tomorrow's — in a seven-across row of 8px labels, and it was the one
+// place a display string was interpolated into an inline onclick. Days are
+// reached from the month calendar now, which is the screen built for that.
+// dayClick() went with it: nothing else called it, and showCalDay() is the
+// calendar's own, richer entry point.
 
-function dayClick(ds,workout){
-  if(workout==='Rest'){
-    // Show rest day info — tap opens override option
-    openOverrideModal(ds,workout);
-    return;
-  }
-  // Check if there's a logged session for this date
-  const existingSession=window._sessions.find(s=>s.date===ds);
-  if(existingSession){
-    // Scroll to and highlight that session card in recent list
-    nav('today');
-    setTimeout(()=>{
-      const card=document.getElementById('sc-'+existingSession.id);
-      if(card){
-        // Open it and scroll to it
-        card.classList.add('open');
-        card.scrollIntoView({behavior:'smooth',block:'center'});
-        // Flash highlight
-        card.style.borderColor='var(--acc)';
-        card.style.boxShadow='0 0 0 2px var(--acc-glow)';
-        setTimeout(()=>{
-          card.style.borderColor='';
-          card.style.boxShadow='';
-        },2000);
-      }
-    },100);
-  } else {
-    nav('log');initLogForm(ds,workout);
-  }
-}
+// Both history lists cap at 7 and hide the rest behind one button. The whole
+// archive rendered every time meant the Today tab grew a scrollbar measured in
+// months, and buildSessCard() is not cheap — it calls getPRBefore() once per
+// exercise. The flag lives outside the function so a re-render triggered by a
+// delete or a sync does not silently collapse a list he just expanded.
+const HISTORY_PAGE=7;
+let _recentExpanded=false;
 
 function renderRecent(){
   try{
@@ -2699,15 +2598,28 @@ function renderRecent(){
     if(!el)return;
     const sessions=getSessions();
     if(!sessions||!sessions.length){
+      _recentExpanded=false;
       el.innerHTML=`<div class="empty-state"><span class="empty-state-icon"><svg class="ic ic-xl" viewBox="0 0 24 24"><path d="M6.5 6.5v11M3.5 9v6M17.5 6.5v11M20.5 9v6M6.5 12h11"/></svg></span><div class="empty-state-title">No sessions yet</div><div>Tap Log to record your first workout</div></div>`;
       return;
     }
-    const sorted=[...sessions].sort((a,b)=>b.date.localeCompare(a.date)); // show all sessions
-    el.innerHTML=sorted.map(s=>buildSessCard(s)).join('');
-    sorted.forEach(s=>{
+    const sorted=[...sessions].sort((a,b)=>b.date.localeCompare(a.date));
+    const hidden=Math.max(0,sorted.length-HISTORY_PAGE);
+    const shown=_recentExpanded?sorted:sorted.slice(0,HISTORY_PAGE);
+    el.innerHTML=shown.map(s=>buildSessCard(s)).join('');
+    // Swipe-to-delete is bound per card, so only the cards actually in the DOM.
+    shown.forEach(s=>{
       const card=document.getElementById('sc-'+s.id);
       if(card)addSwipeDelete(card,s.id);
     });
+    if(hidden>0){
+      const more=document.createElement('button');
+      more.className='show-more';
+      more.textContent=_recentExpanded
+        ?`Show less`
+        :`Show ${hidden} more session${hidden===1?'':'s'}`;
+      more.addEventListener('click',()=>{_recentExpanded=!_recentExpanded;renderRecent();});
+      el.appendChild(more);
+    }
   }catch(err){console.error('renderRecent error:',err);}
 }
 
@@ -2751,7 +2663,7 @@ function deleteSess(id){
   if(!sess)return;
   if(!confirm('Delete this session?'))return;
   window._sessions=window._sessions.filter(s=>s.id!==id);
-  renderToday();renderWeekStrip();renderRecent();
+  renderToday();renderRecent();
   // Same undo flow as swipe
   if(_undoTimer){clearTimeout(_undoTimer);_undoTimer=null;}
   if(_undoDeleteFn)_undoDeleteFn();
@@ -3325,20 +3237,10 @@ function renderVolChart(){
 // ═══════════════════════════════════════
 let _calYear=null,_calMonth=null; // null until first render (defaults to now)
 
-// Short labels so a split name fits a calendar cell.
-const CAL_SHORT={
-  'Chest + Biceps':'Chest+Bi',
-  'Back + Triceps':'Back+Tri',
-  'Arms + Forearms':'Arms+FA',
-  'Chest + Back':'Chest+Back',
-  'Shoulders':'Shoulders',
-  'Legs':'Legs','Arms':'Arms','Cardio':'Cardio',
-  'Full Body':'Full Body','Rest':'Rest','Other':'Other'
-};
-function calShortLabel(w){
-  const c=canonWorkout(w);
-  return CAL_SHORT[c]||c||'';
-}
+// CAL_SHORT / calShortLabel are gone with the in-cell labels. They abbreviated
+// split names to fit ~47px of cell width ('Chest + Biceps' → 'Chest+Bi'), a
+// second set of names for the same workouts that had to be kept in step with
+// WORKOUT_LIST by hand. The day sheet shows the full name.
 
 // All gym check-ins keyed by date → entry (one row per day; later wins).
 function gymLogByDate(){
@@ -3402,7 +3304,6 @@ function renderCalendar(){
       const entry=gym[ds];
       const hasGym=!!entry;
       if(hasGym){gymDays++;totalSec+=(entry.duration||0);}
-      // Label: what was actually trained (logged session) else the scheduled split.
       const logged=sess[ds];
       const workout=logged?canonWorkout(logged.workout):getWorkoutForDate(ds);
       const isRest=workout==='Rest';
@@ -3412,38 +3313,34 @@ function renderCalendar(){
       if(ds===todayS)cls.push('today');
       if(isFuture)cls.push('future');
       if(isRest&&!hasGym)cls.push('rest');
-      // Only label days that mean something: a check-in, or today//past plan.
-      const showLbl=hasGym||(!isFuture&&!isRest);
-      cells+=`<div class="${cls.join(' ')}" onclick="showCalDay('${ds}')">
+      // Markers, not text. The cell shows that something happened; the day
+      // sheet says what. title= carries the workout for anyone on a pointer.
+      const dots=(hasGym?'<span class="cal-dot is-gym"></span>':'')
+                +(absSet.has(ds)?'<span class="cal-dot is-abs"></span>':'');
+      cells+=`<div class="${cls.join(' ')}" onclick="showCalDay('${ds}')" title="${esc(workout||'')}">
         <span class="cal-num">${d}</span>
-        ${showLbl?`<span class="cal-lbl">${calShortLabel(workout)}</span>`:''}
-        ${absSet.has(ds)?'<span class="cal-abs-dot"></span>':''}
+        <span class="cal-dots">${dots}</span>
       </div>`;
     }
     grid.innerHTML=cells;
 
-    // ── header stats ──
-    // "This week" only makes sense on the current month; otherwise show the
-    // month's average sessions per week so the third stat is never dead space.
+    // ── month summary ──
+    // The three stat boxes that used to sit above the grid, as one quiet line
+    // beneath it. "This week" only means anything on the current month, so off
+    // it the third figure becomes the month's average instead of dead space.
     const wk=getWeekRange(0);
     const weekDays=Object.keys(gym).filter(ds=>ds>=wk.start&&ds<=wk.end).length;
-    const stats=[
-      ['Days this month',String(gymDays)],
-      ['Total time',_fmtTotalMins(totalSec)],
-      atCurrent?['Days this week',String(weekDays)]
-                :['Avg / week',(gymDays/(daysInMonth/7)).toFixed(1)]
-    ];
-    document.getElementById('calStats').innerHTML=stats.map(([label,val])=>`
-      <div class="cal-stat">
-        <div class="cal-stat-val">${val}</div>
-        <div class="cal-stat-label">${label}</div>
-      </div>`).join('');
+    const ms=document.getElementById('calMonthSummary');
+    if(ms)ms.innerHTML=
+      `<span><b>${gymDays}</b> gym day${gymDays===1?'':'s'}</span>`+
+      (totalSec?`<span><b>${_fmtTotalMins(totalSec)}</b> this month</span>`:'')+
+      (atCurrent?`<span><b>${weekDays}</b> this week</span>`
+                :`<span><b>${(gymDays/(daysInMonth/7)).toFixed(1)}</b> avg / week</span>`);
 
     // ── all-time footer ──
     // The four stat boxes that used to sit above the calendar, folded into one
     // line underneath it. Gym days counts check-ins, which is the same
-    // definition the grid above uses, so the two can't disagree.
-    const allGymDays=Object.keys(gym).length;
+    // definition the grid above uses, so the two can't disagree.    const allGymDays=Object.keys(gym).length;
     const allSessions=getSessions().length;
     const allSets=getSessions().reduce(
       (a,s)=>a+s.exercises.reduce((b,e)=>b+e.sets.length,0),0);
@@ -3497,10 +3394,22 @@ function showCalDay(ds){
 
   // The editor is built as static markup and wired by addEventListener below.
   // Nothing from the day's data is interpolated into an inline handler.
+  //
+  // "Mark as rest day" is the fix for the common case: a day was scheduled, he
+  // didn't go, and the calendar kept insisting it was a Shoulders day forever.
+  // It writes a per-date override of 'Rest' — the same mechanism the override
+  // modal uses — so the cell, the Today card and the split all agree. It hides
+  // on a day that already reads Rest, and turns into "Restore scheduled" once an
+  // override exists so the edit is reversible.
+  const isRestNow=(workout||'')==='Rest';
+  const hasOverride=!!(getPrefs().dayOverrides||{})[ds];
   const editor=isFuture?'<div class="day-detail-empty">Future day — nothing to edit yet.</div>':`
     <div class="day-edit">
       <div class="day-edit-title">Edit this day</div>
       <button class="btn-ghost day-edit-full" id="calEditLog">${s?'Edit workout':'Log a workout'}</button>
+      <button class="btn-ghost day-edit-full" id="calChangeWorkout">Change the workout</button>
+      ${!isRestNow&&!s?'<button class="btn-ghost day-edit-full" id="calMarkRest">Mark as rest day</button>':''}
+      ${hasOverride?'<button class="btn-ghost day-edit-full" id="calClearOverride">Restore scheduled workout</button>':''}
       <div class="row2 day-edit-times">
         <div class="field"><label>Check in</label><input type="time" id="calEditIn" value="${entry?esc(entry.checkIn):''}"></div>
         <div class="field"><label>Check out</label><input type="time" id="calEditOut" value="${entry?esc(entry.checkOut):''}"></div>
@@ -3526,11 +3435,43 @@ function showCalDay(ds){
 
   const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener('click',fn);};
   on('calEditLog',()=>{closeModal('muscleModal');nav('log');initLogForm(ds);});
+  on('calChangeWorkout',()=>{closeModal('muscleModal');openOverrideModal(ds,workout);});
+  on('calMarkRest',()=>calSetDayWorkout(ds,'Rest'));
+  on('calClearOverride',()=>calClearDayOverride(ds));
   on('calSaveTimes',()=>calSaveDayTimes(ds));
   on('calToggleAbs',()=>{toggleAbsDone(ds);showCalDay(ds);});
   on('calDeleteDay',()=>calDeleteDay(ds));
 
   openModal('muscleModal');
+}
+
+// Per-date workout override, written straight from the day sheet. Same store as
+// confirmOverride() — one source of truth for "what was this day actually" —
+// but without the modal hop, because from the calendar the date is already
+// chosen and the only realistic answer is Rest.
+function calSetDayWorkout(ds,workout){
+  const prefs={...getPrefs()};
+  prefs.dayOverrides={...(prefs.dayOverrides||{})};
+  prefs.dayOverrides[ds]=workout;
+  window._prefs=prefs;
+  window._savePrefs(prefs);
+  toast(`${fmtDate(ds)} → ${workout}`,'success');
+  renderCalendar();renderToday();renderRecent();
+  showCalDay(ds);
+}
+
+// Drops the override so the day falls back to whatever the split says. Not a
+// destructive act — no logged data is touched — so no confirm.
+function calClearDayOverride(ds){
+  const prefs={...getPrefs()};
+  if(!prefs.dayOverrides||!prefs.dayOverrides[ds])return;
+  prefs.dayOverrides={...prefs.dayOverrides};
+  delete prefs.dayOverrides[ds];
+  window._prefs=prefs;
+  window._savePrefs(prefs);
+  toast('Reset to split schedule');
+  renderCalendar();renderToday();renderRecent();
+  showCalDay(ds);
 }
 
 function _parseHM(v){
@@ -3600,8 +3541,10 @@ function calDeleteDay(ds){
 
   closeModal('muscleModal');
   toast('Day cleared');
-  renderCalendar();renderGymHistorySection();renderToday();renderWeekStrip();renderRecent();
+  renderCalendar();renderGymHistorySection();renderToday();renderRecent();
 }
+
+let _gymHistExpanded=false;
 
 function renderGymHistorySection(){
   const container=document.getElementById('gymHistoryContainer');
@@ -3610,13 +3553,16 @@ function renderGymHistorySection(){
   const log=(getPrefs().gymLog||[]);
   const today=todayStr();
   if(!log.length){
+    _gymHistExpanded=false;
     const empty=document.createElement('div');
     empty.className='empty-note';
     empty.textContent='No gym sessions logged yet — check in from the Today tab';
     container.appendChild(empty);
     return;
   }
-  log.forEach(e=>{
+  const hidden=Math.max(0,log.length-HISTORY_PAGE);
+  const shown=_gymHistExpanded?log:log.slice(0,HISTORY_PAGE);
+  shown.forEach(e=>{
     const entryId=e.id||('gym'+e.date);
     const row=document.createElement('div');
     row.className='gym-hist-row';
@@ -3645,6 +3591,15 @@ function renderGymHistorySection(){
     row.appendChild(delBtn);
     container.appendChild(row);
   });
+  if(hidden>0){
+    const more=document.createElement('button');
+    more.className='show-more';
+    more.textContent=_gymHistExpanded
+      ?'Show less'
+      :`Show ${hidden} more`;
+    more.addEventListener('click',()=>{_gymHistExpanded=!_gymHistExpanded;renderGymHistorySection();});
+    container.appendChild(more);
+  }
 }
 function renderLineChart(){
   const name=document.getElementById('progExSelect').value;
@@ -3765,7 +3720,7 @@ function confirmOverride(){
   const prefs={...getPrefs()};prefs.dayOverrides=prefs.dayOverrides||{};
   prefs.dayOverrides[_overrideDate]=_overridePending;
   window._prefs=prefs;window._savePrefs(prefs);
-  closeModal('overrideModal');renderToday();renderWeekStrip();
+  closeModal('overrideModal');renderToday();
   toast(`${fmtDate(_overrideDate)} → ${_overridePending}`,'success');
   if(_overrideDate===todayStr()&&_overridePending!=='Rest'){
     const wSel=document.getElementById('logWorkout');
@@ -3776,7 +3731,7 @@ function clearOverride(){
   if(!_overrideDate)return;
   const prefs={...getPrefs()};if(prefs.dayOverrides)delete prefs.dayOverrides[_overrideDate];
   window._prefs=prefs;window._savePrefs(prefs);
-  closeModal('overrideModal');renderToday();renderWeekStrip();
+  closeModal('overrideModal');renderToday();
   toast('Reset to split schedule');
 }
 
@@ -3789,7 +3744,7 @@ function setSplit(s){
   window._prefs=prefs;
   try{localStorage.setItem('ll_cache_prefs',JSON.stringify(prefs));}catch(e){}
   window._savePrefs(prefs);
-  renderSplitModal();renderToday();renderWeekStrip();
+  renderSplitModal();renderToday();
   const badgeText=s==='C'?'Custom Split':getSplitLabel(s);
   document.getElementById('splitBadge').textContent=badgeText;
 }
@@ -3867,7 +3822,7 @@ function setCustomDay(dow,workout){
   window._prefs=prefs;
   try{localStorage.setItem('ll_cache_prefs',JSON.stringify(prefs));}catch(e){}
   window._savePrefs(prefs);
-  renderSplitModal();renderToday();renderWeekStrip();
+  renderSplitModal();renderToday();
   // Sync log form workout if log tab is visible
   if(currentView==='log'){
     const logDate=document.getElementById('logDate')?.value;
@@ -4713,19 +4668,26 @@ function buildTodayFoot(){
 
   if(_gymSessionStart){
     // Mid-session: logging sets and leaving are the only two things to do.
-    foot.appendChild(mk('btn-ghost',logged?'Add sets':'Log sets',()=>quickLog(workout)));
-    foot.appendChild(mk('btn-primary ripple-host','Check out',endGymSession));
+    foot.appendChild(mk('btn-ghost tcard-btn',logged?'Add sets':'Log sets',()=>quickLog(workout)));
+    foot.appendChild(mk('btn-primary ripple-host tcard-btn','Check out',endGymSession));
   } else if(logged){
-    foot.appendChild(mk('btn-ghost','Edit session',()=>nav('log')));
-    foot.appendChild(mk('btn-ghost','Check in',startGymSession));
+    foot.appendChild(mk('btn-ghost tcard-btn','Edit session',()=>nav('log')));
+    foot.appendChild(mk('btn-ghost tcard-btn','Check in',startGymSession));
   } else {
     // Idle: one primary that both starts the clock and opens the log form, so
-    // arriving at the gym is a single tap instead of two.
-    foot.appendChild(mk('btn-primary ripple-host','Check in · start',()=>{
-      startGymSession();
-      if(workout!=='Rest')quickLog(workout);
-    }));
+    // arriving at the gym is a single tap instead of two. Sized to its text
+    // rather than the full card width — it was a green bar across the bottom,
+    // which read as a banner rather than a button.
+    foot.appendChild(mk('btn-primary ripple-host tcard-btn is-cta',
+      workout==='Rest'?'Check in':'Check in · start',()=>{
+        startGymSession();
+        if(workout!=='Rest')quickLog(workout);
+      }));
   }
+
+  // Abs rides in the foot beside the buttons, pushed to the far edge.
+  const abs=absChipEl(ds);
+  if(abs)foot.appendChild(abs);
 }
 
 // Restore session timer if page was refreshed mid-session
