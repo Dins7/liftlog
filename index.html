@@ -201,7 +201,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-hei
    same job at 10px vs 11px with three different letter-spacings. They now
    share one definition and only override their own margins. */
 .section-title,.prog-card-title,.weekly-vol-title,.settings-label,
-.stat-box-label,.ex-name,.timer-label,.rpe-label,.gym-timer-label,
+.ex-name,.timer-label,.rpe-label,.gym-timer-label,
 .muscle-stat-label,label{
   font-size:var(--fs-xs);font-weight:var(--fw-bold);color:var(--sub);
   text-transform:uppercase;letter-spacing:var(--ls-label);line-height:var(--lh-snug);
@@ -214,7 +214,7 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-hei
    this comment was not the one that shipped. */
 
 /* Display type — Bebas Neue. Single weight, so only size/spacing vary. */
-.form-heading,.modal-title,.today-day,.stat-box-val,.timer-display,
+.form-heading,.modal-title,.tcard-day,.tcard-metric-val,.timer-display,
 .gts-time,.gym-timer-time,.muscle-stat-val,.logo,.auth-logo{
   font-family:var(--font-display);line-height:var(--lh-display);
   font-weight:var(--fw-black);letter-spacing:var(--ls-display);
@@ -226,12 +226,18 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-hei
 /* ── CARD SYSTEM ──
    Two deliberate tiers, so "which layer am I on" is always answerable:
 
-     TIER 1 (.today-card, .prog-card, .weekly-vol-card, .log-form, .stat-box,
-             .sess-card, .skeleton-card, .timer-bar)
+     TIER 1 (.prog-card, .weekly-vol-card, .log-form,
+             .sess-card, .skeleton-card, .timer-bar, .cal-card)
        Sits directly on the page. --surf-card, --r, --card-pad, --elev-1.
-       Focal cards (Today, active timer) raise to --elev-2 — that is the ONLY
-       thing that distinguishes them, and it is a real signal rather than a
-       different radius or padding.
+       The active timer raises to --elev-2 — that is the ONLY thing that
+       distinguishes it, and it is a real signal rather than a different
+       radius or padding.
+
+     TIER 0 (.tcard only)
+       The Today card is deliberately outside this system. It is the one
+       object on the page allowed its own surface, radius and elevation,
+       because it is the only object that is a *thing* rather than a
+       container of things. See the TODAY CARD section.
 
      TIER 2 (.ex-entry, .rpe-section, .settings-row, .pr-row, .split-opt, …)
        Nested INSIDE a tier-1 card. --surf-inset, --r-sm, flat (--elev-0).
@@ -241,15 +247,15 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-hei
 
    Overlays (.modal-box, .auth-card, .toast) are a separate case and keep
    --elev-3 plus their own radii. */
-.today-card,.prog-card,.weekly-vol-card,.log-form,.stat-box,
+.prog-card,.weekly-vol-card,.log-form,
 .sess-card,.skeleton-card,.timer-bar,.cal-card{
   background:var(--surf-card);
   border:1px solid var(--border);
   border-radius:var(--r);
   box-shadow:var(--elev-1);
 }
-/* Focal tier-1 cards — raised, not restyled. */
-.today-card,.timer-bar{box-shadow:var(--elev-2)}
+/* Focal tier-1 card — raised, not restyled. */
+.timer-bar{box-shadow:var(--elev-2)}
 
 /* ── ICON SYSTEM ──
    Unified inline-SVG icons. Stroke values match the existing .bot-tab svg
@@ -320,62 +326,88 @@ padding-top:env(safe-area-inset-top,0px);}
 .view.active>*:nth-child(3){animation-delay:0.08s}
 .view.active>*:nth-child(4){animation-delay:0.12s}
 
-/* ── TODAY CARD ── */
-.today-card{padding:var(--card-pad);margin-bottom:var(--stack);position:relative;overflow:hidden}
-.today-card::before{content:'';position:absolute;top:-40px;right:-20px;width:120px;height:120px;background:radial-gradient(circle,var(--acc-glow) 0%,transparent 70%);pointer-events:none}
-.today-day{font-size:var(--fd-lg);letter-spacing:var(--ls-display);color:var(--acc)}
-.today-date{font-size:var(--fs-xs);color:var(--sub);margin-top:var(--sp-05);font-family:var(--font-mono);letter-spacing:0.5px}
+/* ── TODAY CARD ──
+   A card in the physical sense: one object, fixed proportion, held in the
+   hand. It replaced a readiness dial that was pretty and told him nothing he
+   acted on. The proportion is 1.586:1, the ISO/IEC 7810 ID-1 ratio every bank
+   card uses, so it reads as an object rather than a panel that happens to be
+   short. min-height is the floor for the two-metric row at the Large font
+   setting; below that the aspect ratio would clip the footer buttons.
 
-/* ── READINESS DIAL ──
-   The signature element. One segment per tracked muscle group, each coloured
-   by that group's recovery state, so the card leads with a measurement instead
-   of five equal-weight stat boxes. Deliberately NOT a single percentage ring:
-   the data is 16 independent recovery windows, and a dial shows which ones are
-   open. Reads left-to-right against the day/workout block beside it. */
-.today-hero{display:flex;align-items:center;gap:var(--sp-4)}
-.dial{flex:0 0 auto;position:relative;width:112px;height:112px;background:none;border:none;padding:0;
-  cursor:pointer;-webkit-tap-highlight-color:transparent;display:block;border-radius:50%}
-.dial svg{width:100%;height:100%;display:block;overflow:visible}
-/* Segments are filled annular sectors, so the state change animates on fill.
-   Transitioning `stroke` here would silently do nothing. */
-.dial-seg{transition:fill 0.45s cubic-bezier(0.4,0,0.2,1)}
-.dial-center{position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;pointer-events:none;gap:1px}
-.dial-count{font-family:var(--font-display);font-size:29px;font-weight:var(--fw-black);
-  line-height:1;letter-spacing:var(--ls-display);color:var(--text);
-  font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1}
-.dial-of{font-family:var(--font-mono);font-size:var(--fs-2xs);color:var(--muted);
-  letter-spacing:0.5px;line-height:1}
-/* 7px/0.8px keeps "RECOVERED" inside the 75px inner circle. The circle narrows
-   toward the bottom, and this label sits ~25px below centre where only ~56px
-   of width is available. */
-.dial-cap{font-size:7px;font-weight:var(--fw-bold);color:var(--sub);
-  text-transform:uppercase;letter-spacing:0.8px;margin-top:2px;white-space:nowrap}
-.dial:active{transform:scale(0.97)}
-.dial:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+   It is the only element in the app with its own surface treatment. Everything
+   else is flat --s1. The rule "colour means measurement, never chrome" still
+   holds: the gradient is neutral, and the only hue on the card is the live
+   timer and the progress bar, both of which are measurements. */
+.tcard{position:relative;overflow:hidden;
+  aspect-ratio:1.586/1;min-height:196px;
+  display:flex;flex-direction:column;
+  padding:var(--sp-4);margin-bottom:var(--sp-3);
+  border-radius:var(--r-xl);border:1px solid var(--border2);
+  background:
+    radial-gradient(125% 95% at 88% 4%,rgba(255,255,255,0.075) 0%,transparent 55%),
+    linear-gradient(150deg,var(--s3) 0%,var(--s2) 38%,var(--s1) 72%,#0b0b0e 100%);
+  box-shadow:var(--elev-2),inset 0 1px 0 rgba(255,255,255,0.055)}
 
-.hero-meta{flex:1;min-width:0}
-/* The old 12px top margin is gone: the workout chip now sits inside .hero-meta,
-   directly under the date. */
-.today-workout{margin-top:var(--sp-2);display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
-/* Recovering muscles, named. The dial says how many are open; this says which
-   ones are not, which is the part that changes what he trains. */
-.hero-recovering{margin-top:var(--sp-3);font-size:var(--fs-sm);color:var(--sub);
-  line-height:var(--lh-snug)}
-.hero-recovering+.hero-recovering{margin-top:var(--sp-1)}
-.hero-recovering b{color:var(--rec-mid);font-weight:var(--fw-semi)}
-.hero-fresh b{color:var(--rec-fresh)}
-@media (prefers-reduced-motion:reduce){.dial-seg{transition:none}}
+/* The sheen. A single skewed highlight, the one flourish on the card, sitting
+   where the light would fall on a real card held at an angle. pointer-events
+   off so it never eats a tap meant for the buttons underneath. */
+.tcard::after{content:'';position:absolute;top:0;left:-32%;width:72%;height:100%;
+  pointer-events:none;
+  background:linear-gradient(100deg,transparent 0%,rgba(255,255,255,0.05) 50%,transparent 100%);
+  transform:skewX(-14deg)}
 
-/* Streak and weekly sets. Supporting facts, not headlines — they used to be
-   chips in the top-right competing with the date for first read. */
-.hero-foot{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-4);
-  margin-top:var(--sp-3);padding-top:var(--sp-3);border-top:1px solid var(--border)}
-.hero-stat{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-sm);
-  color:var(--sub)}
-.hero-stat b{color:var(--text);font-weight:var(--fw-bold);
-  font-family:var(--font-mono);font-variant-numeric:tabular-nums}
-.hero-stat svg{color:var(--muted)}
+/* Live and rest are surface changes, not layout changes — the card never moves
+   or resizes between states, so switching states doesn't reflow the page. */
+.tcard.is-live{border-color:rgba(49,224,139,0.3);
+  box-shadow:var(--elev-2),inset 0 1px 0 rgba(255,255,255,0.055),0 0 0 1px rgba(49,224,139,0.1)}
+.tcard.is-rest{background:linear-gradient(150deg,var(--s2) 0%,var(--s1) 55%,#0b0b0e 100%)}
+
+.tcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-3)}
+.tcard-eyebrow{font-size:var(--fs-xs);color:var(--sub);font-family:var(--font-mono);
+  letter-spacing:0.5px;text-transform:uppercase}
+.tcard-day{font-size:var(--fd-lg);letter-spacing:var(--ls-display);color:var(--acc);
+  margin-top:2px;line-height:1}
+.tcard-workout{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)}
+
+/* Streak. Fire emoji plus a number, top-right, no badge or pill — it rewards
+   logging, so it sits in the corner rather than competing with the workout
+   name for first read. Hidden below 2 so a streak of 1 isn't a trophy. */
+.tcard-streak{flex-shrink:0;font-size:var(--fs-sm);font-weight:var(--fw-bold);
+  color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap;
+  letter-spacing:0.3px}
+
+/* Pushes the footer to the bottom edge regardless of how much the middle of
+   the card holds, so the buttons sit on the same line in all three states. */
+.tcard-fill{flex:1;min-height:var(--sp-2)}
+
+/* Three metrics have to fit across a 343px card on an iPhone SE, so the gap is
+   sp-4 rather than sp-5 and each column is allowed to shrink. */
+.tcard-metrics{display:flex;gap:var(--sp-4);margin-top:var(--sp-3);min-width:0}
+.tcard-metrics>div{min-width:0}
+.tcard-metric-val{font-size:var(--fd-md);letter-spacing:var(--ls-display);
+  color:var(--text);line-height:1;white-space:nowrap}
+.tcard-metric-val.live{color:var(--rec-ready)}
+.tcard-metric-label{font-size:var(--fs-xs);color:var(--muted);margin-top:2px;
+  text-transform:uppercase;letter-spacing:0.6px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.tcard-sub{font-size:var(--fs-sm);color:var(--sub);margin-top:var(--sp-2)}
+.tcard-sub b{color:var(--text2);font-weight:var(--fw-semi)}
+
+/* Session progress. The only bar on the card, and it measures something. */
+.tcard-bar{height:3px;border-radius:2px;background:rgba(255,255,255,0.07);
+  margin-top:var(--sp-3);overflow:hidden}
+.tcard-bar-fill{height:100%;border-radius:2px;background:var(--rec-ready);
+  transition:width 0.4s cubic-bezier(0.4,0,0.2,1)}
+
+/* Footer buttons. width:auto is load-bearing: .btn-primary sets width:100%,
+   which inside a flex row resolves against the row and overflows it. This is
+   the exact bug that shipped on the abs row. flex:1 + min-width:0 lets two
+   buttons share the width and lets a long label ellipsize instead of pushing
+   its sibling off the card. */
+.tcard-foot{display:flex;gap:var(--sp-2);align-items:center}
+.tcard-foot .btn-primary,.tcard-foot .btn-ghost{
+  width:auto;flex:1;min-width:0;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;padding:10px 12px}
 
 .workout-chip{font-size:var(--fs-sm);font-weight:var(--fw-bold);padding:var(--sp-1) var(--sp-3);border-radius:var(--r-pill);letter-spacing:0.4px;display:inline-block;transition:var(--transition)}
 /* Chip shrunk to sit inside a denser row (session cards, the day detail) where
@@ -397,7 +429,24 @@ padding-top:env(safe-area-inset-top,0px);}
 .chip-chest,.chip-legs,.chip-shoulders,.chip-back,.chip-arms,.chip-cardio{
   background:var(--s3);color:var(--text2);border:1px solid var(--border2)}
 .chip-rest{background:rgba(80,80,90,0.12);color:var(--muted);border:1px solid var(--border)}
-.today-cta{margin-top:var(--sp-3);display:flex;gap:var(--sp-2)}
+
+/* ── ROWS BELOW THE CARD ──
+   Abs, the override control and tomorrow's workout. Same width as the card and
+   the same radius family, so they read as attached to it rather than as three
+   unrelated cards. A tappable row gets .is-tap for the press feedback. */
+.trow{display:flex;align-items:center;gap:var(--sp-3);width:100%;
+  padding:var(--row-pad);margin-bottom:var(--sp-2);
+  background:var(--surf-card);border:1px solid var(--border);border-radius:var(--r-sm);
+  text-align:left;font-family:var(--font-sans);color:var(--text)}
+.trow.is-tap{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:var(--transition)}
+.trow.is-tap:active{transform:scale(0.99);background:var(--s2)}
+.trow-main{flex:1;min-width:0}
+.trow-title{font-size:var(--fs-base);font-weight:var(--fw-semi);color:var(--text)}
+.trow-sub{font-size:var(--fs-sm);color:var(--sub);margin-top:1px}
+.trow-val{flex-shrink:0;font-size:var(--fs-sm);color:var(--text2);font-weight:var(--fw-semi)}
+.trow-chev{flex-shrink:0;color:var(--muted)}
+.trow.done{border-color:rgba(49,224,139,0.28);background:rgba(49,224,139,0.05)}
+.trow.done .trow-title{color:var(--rec-ready)}
 
 /* ── WEEK STRIP ──
    Shares one day-cell language with the month calendar: the day number sits in
@@ -666,12 +715,10 @@ textarea{resize:none;line-height:1.5}
 /* Same button, but spanning the card (the error-state reload). */
 .btn-wide{width:100%;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 /* "Logged" confirmation beside the edit buttons on the Today card. */
-.today-logged{font-size:var(--fs-base);color:var(--rec-ready);font-weight:var(--fw-semi);display:flex;align-items:center;gap:5px}
 /* Empty state: a large muted glyph, a title, and one line of guidance. */
 .empty-state-icon{display:flex;margin-bottom:var(--sp-3);color:var(--muted)}
 .empty-state-title{font-size:var(--fs-2xl);font-weight:var(--fw-bold);color:var(--text2);margin-bottom:var(--sp-1)}
 /* Rest-day notice on the Today card. */
-.rest-note{margin-top:var(--sp-3);font-size:var(--fs-base);color:var(--sub);padding:var(--sp-3);background:var(--s2);border-radius:var(--r-sm);text-align:center;border:1px solid var(--border)}
 /* Abs card. The row is a label block plus a Done/Undo button. */
 .abs-row{display:flex;align-items:center;gap:var(--sp-3);width:100%}
 .abs-row-main{flex:1}
@@ -690,6 +737,23 @@ textarea{resize:none;line-height:1.5}
 .day-detail-row{margin-bottom:var(--sp-1)}
 .day-detail-val{text-align:right;font-family:var(--font-mono);font-size:var(--fs-md);font-variant-numeric:tabular-nums}
 .day-detail-empty{color:var(--sub);font-size:var(--fs-md);margin-top:var(--sp-2)}
+
+/* Day editor inside the calendar's day sheet. Divided off from the read-only
+   rows above it so the sheet reads as "here is the day, here is how to change
+   it" rather than one undifferentiated list of controls. */
+.day-edit{margin-top:var(--sp-4);padding-top:var(--sp-4);border-top:1px solid var(--border)}
+.day-edit-title{font-size:var(--fs-xs);color:var(--muted);font-family:var(--font-mono);
+  letter-spacing:0.5px;text-transform:uppercase;margin-bottom:var(--sp-3)}
+.day-edit-times{margin-bottom:var(--sp-3)}
+/* Stacked full-width buttons: these are separate destinations, not a choice
+   between peers, so they don't share a row. */
+.day-edit-full{width:100%;margin-bottom:var(--sp-2)}
+.day-edit-del{width:100%;background:transparent;border:1px solid var(--red-dim);
+  border-radius:var(--r-sm);color:var(--red);font-size:var(--fs-sm);
+  font-weight:var(--fw-semi);font-family:var(--font-sans);padding:10px 16px;
+  margin-top:var(--sp-2);cursor:pointer;transition:var(--transition)}
+.day-edit-del:hover{background:var(--red-dim);border-color:var(--red)}
+.day-edit-del:active{transform:var(--btn-press)}
 /* Line-chart point. The glow is what separates it from the plot line. */
 .chart-dot{cursor:pointer;filter:drop-shadow(0 0 4px var(--acc-glow))}
 /* A section title with a trailing action (the Recent Sessions refresh). */
@@ -736,7 +800,10 @@ textarea{resize:none;line-height:1.5}
 .user-info-email{font-size:var(--fs-sm);color:var(--sub);margin-top:var(--sp-05)}
 
 /* ── OVERRIDE ── */
-.override-chip{font-size:var(--fs-xs);color:var(--orange);border:1px solid rgba(255,140,58,0.3);border-radius:10px;padding:var(--sp-05) var(--sp-2);margin-left:var(--sp-2);font-weight:var(--fw-bold);background:rgba(255,140,58,0.08)}
+/* .override-chip removed. It was an orange pill meaning "this day is
+   overridden", but orange is a recovery state in the heatmap ramp, and the
+   Today card now says "· Custom" in its eyebrow instead — same fact, no hue
+   spent on chrome. */
 .workout-opt{display:flex;align-items:center;justify-content:space-between;padding:var(--row-pad);background:var(--s2);border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:var(--sp-2);cursor:pointer;transition:var(--transition)}
 .workout-opt:hover{border-color:var(--border2);background:var(--s3)}
 .workout-opt:active{transform:scale(0.99)}
@@ -786,7 +853,12 @@ textarea{resize:none;line-height:1.5}
 .cal-cell.today.gym .cal-num{box-shadow:0 0 0 2px var(--text)}
 .cal-cell.future .cal-num{color:var(--muted)}
 .cal-cell.rest .cal-num{color:var(--muted)}
-.cal-lbl{font-size:8px;line-height:1.15;font-weight:var(--fw-semi);color:var(--sub);text-align:center;max-width:100%;padding:0 1px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+/* One line, with an ellipsis. The cell's 1/1.18 ratio leaves ~10-13px under the
+   day number on a 375-390pt screen, which is room for exactly one 8px line — a
+   2-line clamp promised a second line the box could never show, and cut it
+   without a mark. One line also matches .day-split in the week strip, so the
+   same day reads the same way in both places. */
+.cal-lbl{font-size:8px;line-height:1.15;font-weight:var(--fw-semi);color:var(--sub);text-align:center;max-width:100%;padding:0 1px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;word-break:break-word}
 .cal-cell.gym .cal-lbl{color:var(--acc)}
 /* One abs marker for both the week strip and the month grid. */
 .cal-abs-dot,.day-abs-dot{position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--purple)}
@@ -821,12 +893,27 @@ textarea{resize:none;line-height:1.5}
 .font-btn:active{transform:scale(0.97)}
 
 /* ── PROGRESS ── */
-.stats-row{display:flex;gap:var(--sp-2);margin-bottom:var(--stack);overflow-x:auto;padding-bottom:var(--sp-05)}
-.stat-box{padding:var(--card-pad-sm) var(--card-pad);flex:0 0 auto;min-width:110px;transition:var(--transition)}
-.stat-box:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--elev-2)}
-.stat-box-label{margin-bottom:var(--sp-1)}
-.stat-box-val{font-size:var(--fd-xl);color:var(--acc);filter:drop-shadow(0 0 10px var(--acc-glow))}
-.stat-box-sub{font-size:var(--fs-xs);color:var(--muted);margin-top:var(--sp-05)}
+/* .stats-row / .stat-box removed. Four boxes reading Sessions / Total Sets /
+   Streak / Machines sat above the calendar as the first thing on Progress.
+   Three of the four were all-time totals that never change day to day, so they
+   occupied the most valuable strip on the screen to say nothing new. They are
+   now one line in the calendar's own footer (.cal-alltime), next to the month
+   they total, and the streak lives on the Today card where it can act on you. */
+
+/* All-time totals, in the calendar footer. Deliberately quiet: --fs-sm text,
+   no display face, no accent — these are reference numbers you glance at, not
+   a headline. The month stats above them keep the display treatment. */
+.cal-alltime{display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-3);
+  margin-top:var(--sp-3);padding-top:var(--sp-3);
+  border-top:1px solid var(--border);
+  font-size:var(--fs-sm);color:var(--sub)}
+.cal-alltime b{color:var(--text2);font-weight:var(--fw-semi);
+  font-variant-numeric:tabular-nums}
+
+/* Sub-line under a card title, for a unit or a window the title can't carry
+   without getting long. */
+.prog-card-sub{font-size:var(--fs-sm);color:var(--muted);
+  margin-top:calc(-1*var(--sp-2));margin-bottom:var(--sp-3)}
 .prog-card{padding:var(--card-pad);margin-bottom:var(--stack)}
 .prog-card-title{margin-bottom:var(--sp-4)}
 .vol-row{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-2);cursor:pointer}
@@ -882,7 +969,7 @@ svg.linechart{display:block;overflow:visible}
 
 /* ── ANIMATIONS ── */
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+/* @keyframes pulse removed — its only consumer was the check-in LED. */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
 /* ── GLOBAL TIMER STRIP ── */
 #globalTimerStrip{
@@ -936,14 +1023,9 @@ body.timer-active .view{padding-bottom:158px;}
 .gym-timer-btn.end{background:var(--red);color:#fff}
 .gym-timer-btn.end:active{background:#cc2222}
 /* compact gym widget on Today card */
-.gym-compact{display:flex;align-items:center;gap:var(--sp-2);padding:var(--row-pad-tight);background:var(--s2);border:1px solid var(--border);border-radius:var(--r-sm);margin-top:var(--sp-3)}
-.gym-compact-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
-.gym-compact-dot.live{background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 1.4s infinite}
-.gym-compact-text{font-size:var(--fs-md);color:var(--sub);flex:1;min-width:0}
-.gym-compact-time{font-family:var(--font-mono);font-weight:var(--fw-bold);color:var(--acc);font-size:var(--fs-base)}
-.gym-compact-btn{background:var(--acc);color:#000;border:none;border-radius:7px;padding:6px 12px;font-size:var(--fs-sm);font-weight:var(--fw-black);cursor:pointer;font-family:var(--font-sans);white-space:nowrap;transition:var(--transition)}
-.gym-compact-btn:active{transform:scale(0.94)}
-.gym-compact-btn.end{background:var(--red);color:#fff}
+/* .gym-compact* removed with the Today card rebuild: the compact strip, and
+   with it the pulsing .gym-compact-dot.live LED. Check in / out are now
+   buttons in the card's foot row (buildTodayFoot). */
 /* gym history in Progress tab */
 .gym-hist-row{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-1);border-bottom:1px solid rgba(255,255,255,0.05)}
 .gym-hist-row:last-child{border-bottom:none}
@@ -1114,7 +1196,9 @@ body.timer-active .view{padding-bottom:158px;}
 
 <!-- TODAY -->
 <div class="view active" id="view-today">
-  <div class="today-card" id="todayCard"></div>
+  <!-- Plain wrapper on purpose. renderToday() paints the .tcard plus its
+       attached rows inside; a card class here would double-frame them. -->
+  <div id="todayCard"></div>
   <div class="week-strip" id="weekStrip"></div>
   <div class="section-title with-action">Recent Sessions<button onclick="forceReloadSessions()" id="reloadBtn" class="link-btn"><svg class="ic ic-sm" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Refresh</button></div>
   <div id="recentList"></div>
@@ -1204,11 +1288,9 @@ body.timer-active .view{padding-bottom:158px;}
       <div class="cal-legend-item"><span class="cal-legend-swatch is-none"></span>No check-in</div>
       <div class="cal-legend-item"><span class="cal-legend-swatch is-abs"></span>Abs done</div>
     </div>
-  </div>
-  <div class="stats-row" id="statsRow"></div>
-  <div class="prog-card">
-    <div class="prog-card-title">Volume by Muscle</div>
-    <div id="volChart"></div>
+    <!-- All-time totals live in the calendar's footer, not in four separate
+         stat boxes above it. Same numbers, attached to the thing they total. -->
+    <div class="cal-alltime" id="calAllTime"></div>
   </div>
   <div class="prog-card">
     <div class="prog-card-title">Weight Progression</div>
@@ -1269,9 +1351,17 @@ body.timer-active .view{padding-bottom:158px;}
 
 <!-- PRs + EXPORT -->
 <div class="view" id="view-prs">
+  <!-- LIFTS. Was a tab holding nothing but a PR list. It now carries the three
+       things that are about lifts rather than about time: what you've hit,
+       where the work is going, and the raw data behind both. That also
+       unloads the Progress tab, which had six cards stacked on it. -->
   <div class="section-title">Personal Records</div>
   <div id="prList" style="margin-bottom:22px"></div>
-  <!-- RECOVERY GUIDE -->
+  <div class="prog-card">
+    <div class="prog-card-title">Volume by Muscle</div>
+    <div class="prog-card-sub">Reps &times; sets over the last 30 days</div>
+    <div id="volChart"></div>
+  </div>
   <div class="prog-card" style="margin-bottom:14px">
     <div class="prog-card-title">Data Recovery</div>
     <div class="card-copy">Your data lives in Firebase Firestore under your Google account. It is never lost unless you manually delete it. If sessions disappear from the UI, tap Refresh on the Today page. For anything accidentally deleted within 5 seconds use the UNDO button that appears.</div>
@@ -1304,7 +1394,7 @@ body.timer-active .view{padding-bottom:158px;}
     <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Progress
   </button>
   <button class="bot-tab ripple-host" onclick="nav('prs')" id="tab-prs">
-    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>PRs
+    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>Lifts
   </button>
   <button class="bot-tab ripple-host" onclick="nav('body')" id="tab-body">
     <svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/><path d="M6.5 8.5C5 9.5 4 11 4 13l1 7h2l1-4h8l1 4h2l1-7c0-2-1-3.5-2.5-4.5"/><line x1="12" y1="13" x2="12" y2="21"/></svg>Body
@@ -2231,100 +2321,53 @@ function getWorkoutForDate(ds){
   return getWorkoutForDow(dow);
 }
 
-// ── READINESS DIAL ──
-// Anatomical display order, big movers first. Any group added to RECOVERY_DAYS
-// but missing here still shows up (appended), so the dial can never silently
-// drop a muscle the heatmap tracks — that's the taxonomy-drift bug class.
-const DIAL_ORDER=['chest','lats','mid_back','upper_back','traps','front_delts',
-  'side_delts','rear_delts','biceps','triceps','forearms','abs','quads',
-  'hamstrings','calves','lower_back'];
-function dialGroups(){
-  const all=Object.keys(RECOVERY_DAYS);
-  const ordered=DIAL_ORDER.filter(g=>all.includes(g));
-  return ordered.concat(all.filter(g=>!ordered.includes(g)));
-}
-
-// Counts per recovery state + the ordered segment list the dial draws.
-function readinessData(){
-  const lt=getMuscleLastTrained();
-  const groups=dialGroups();
-  const segs=groups.map(g=>({id:g,state:recoveryState(g,lt)}));
-  const n=s=>segs.filter(x=>x.state===s).length;
-  return{segs,total:segs.length,ready:n('ready'),fresh:n('fresh'),
-    mid:n('mid'),none:n('none'),tracked:segs.length-n('none')};
-}
-
-// Segmented ring. Each segment is a true annular sector (two arcs + two radial
-// edges), filled — not a thick round-capped line. That distinction is the whole
-// character of the element: flat radial edges and a constant gap make it read as
-// one continuous instrument divided into parts, which is what 16 independent
-// recovery windows are. Round caps made it look like a string of pills, and
-// separated tick marks read as 16 unrelated indicator lights.
-// Starts at 12 o'clock, runs clockwise.
-function readinessDialSvg(d){
-  const CX=56,CY=56,RO=48,RI=37.5,GAP=4;
-  const step=360/d.total;
-  // Polar -> cartesian, 0deg at 12 o'clock.
-  const pt=(r,deg)=>{
-    const a=(deg-90)*Math.PI/180;
-    return[(CX+r*Math.cos(a)).toFixed(2),(CY+r*Math.sin(a)).toFixed(2)];
-  };
-  const segs=d.segs.map((s,i)=>{
-    const a=i*step+GAP/2, b=(i+1)*step-GAP/2;
-    const [x1,y1]=pt(RO,a),[x2,y2]=pt(RO,b),[x3,y3]=pt(RI,b),[x4,y4]=pt(RI,a);
-    // large-arc-flag is 0 because a segment is always <180deg; sweep 1 outbound
-    // (clockwise) then 0 on the inner return (counter-clockwise).
-    const dPath=`M${x1} ${y1}A${RO} ${RO} 0 0 1 ${x2} ${y2}L${x3} ${y3}A${RI} ${RI} 0 0 0 ${x4} ${y4}Z`;
-    return`<path class="dial-seg" d="${dPath}" fill="${REC_COLORS[s.state]}"/>`;
-  }).join('');
-  return`<svg viewBox="0 0 112 112" aria-hidden="true">${segs}</svg>`;
-}
-
-// The hero: dial + day/date/workout, replacing the old row of equal stat boxes.
-function readinessHeroHtml(dn,dateLine,workoutHtml){
-  const d=readinessData();
-  const lt=getMuscleLastTrained();
-  const name=g=>muscleTitle(g);
-  // Name what's unavailable — the actionable half. Cap at 3 so the card can't
-  // grow unbounded, with a +N overflow.
-  const list=(state,cls,label)=>{
-    const ids=d.segs.filter(s=>s.state===state).map(s=>s.id);
-    if(!ids.length)return'';
-    const shown=ids.slice(0,3).map(name).join(', ');
-    const more=ids.length>3?` +${ids.length-3}`:'';
-    return`<div class="hero-recovering ${cls}">${label} <b>${shown}${more}</b></div>`;
-  };
-  // Nothing logged yet: a "0 READY" would imply a measurement that doesn't
-  // exist, so show an explicit no-data state instead.
-  const virgin=d.tracked===0;
-  const center=virgin
-    ?`<div class="dial-count">—</div><div class="dial-cap">No data</div>`
-    :`<div class="dial-count">${d.ready}</div><div class="dial-of">of ${d.total}</div><div class="dial-cap">Recovered</div>`;
-  const aria=virgin
-    ?'Muscle readiness: nothing logged yet. Opens recovery heatmap.'
-    :`Muscle readiness: ${d.ready} of ${d.total} groups recovered, ${d.fresh} trained today, ${d.mid} still recovering. Opens recovery heatmap.`;
-  // The muscle lists sit BELOW the hero row, not in the column beside the dial.
-  // At 11px a line like "Trained today: Chest, Front Delts, Side Delts" is
-  // ~240px, but the column next to a 112px dial is only ~198px on a 390px
-  // screen — so both lists wrapped to two lines each and pushed the card tall.
-  // Full-width they each fit on one line.
-  return`
-  <div class="today-hero">
-    <button class="dial" onclick="nav('body')" aria-label="${aria}">
-      ${readinessDialSvg(d)}
-      <span class="dial-center">${center}</span>
-    </button>
-    <div class="hero-meta">
-      <div class="today-day">${dn}</div>
-      <div class="today-date">${dateLine}</div>
-      ${workoutHtml}
-    </div>
-  </div>
-  ${list('fresh','hero-fresh','Trained today:')}
-  ${list('mid','','Recovering:')}`;
-}
+// The readiness dial and its helpers (DIAL_ORDER, dialGroups,
+// readinessData, readinessDialSvg, readinessHeroHtml) were removed with the
+// Today card rebuild. It reported how many muscle groups had recovered, which
+// was a number you could read but not act on. The same data, per muscle and on
+// a body diagram, is still the Body tab's heatmap — recoveryState(),
+// RECOVERY_DAYS and the --rec-* ramp all remain in use there.
 
 // ── TODAY ──
+
+// HTML-escape any string before it goes into a template literal as *content*.
+// Machine names, session notes and workout labels can all contain characters
+// that would otherwise close a tag or an attribute. This escapes content only;
+// it is NOT a substitute for keeping strings out of inline on* handlers, which
+// remains the rule — interpolate an id or a date there, never a display name.
+function esc(s){
+  return String(s==null?'':s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// "What's recovering" for the Today card — the one line the readiness dial was
+// trying to be. The dial showed 16 segments and left him to decode them; this
+// names the groups that are still inside their recovery window, soonest first,
+// and says nothing at all when everything is clear.
+//
+// Deliberately not a count. "4 recovering" is a number you can read but not
+// act on, which was the dial's whole problem. Names are actionable: if Quads
+// are listed you know not to add a leg session on top.
+function recoveringSummary(){
+  const lt=getMuscleLastTrained();
+  const rec=[];
+  for(const id in RECOVERY_DAYS){
+    if(recoveryState(id,lt)==='ready'||recoveryState(id,lt)==='none')continue;
+    const base=RECOVERY_DAYS[id]+((getPrefs().muscleRecoveryOverrides||{})[id]||0);
+    rec.push({id,left:base-getDaysSince(lt[id].date)});
+  }
+  if(!rec.length)return{text:'Everything recovered',names:[]};
+  rec.sort((a,b)=>a.left-b.left);
+  const names=rec.slice(0,3).map(r=>muscleTitle(r.id));
+  const more=rec.length-names.length;
+  return{
+    text:names.join(', ')+(more>0?` +${more}`:''),
+    names,
+    count:rec.length
+  };
+}
+
 // Abs card inside Today — only on days you selected, reminder until checked off.
 function absRowHtml(ds){
   if(!absEnabled()||!isAbsDay(ds))return'';
@@ -2338,6 +2381,54 @@ function absRowHtml(ds){
       </div>
       <button class="${done?'btn-ghost':'btn-primary ripple-host'} abs-row-btn" onclick="toggleAbsDone('${ds}')">${done?'Undo':'Done'}</button>
     </div>
+  </div>`;
+}
+
+// Tonnage: weight x reps summed over every set. A bodyweight set (w===0)
+// contributes nothing, which is correct for a volume comparison — there is no
+// load to count — and is why the "done" card falls back to a set count when a
+// session is all bodyweight.
+function sessionVolume(s){
+  if(!s||!s.exercises)return 0;
+  return s.exercises.reduce((tot,ex)=>
+    tot+(ex.sets||[]).reduce((a,st)=>a+((+st.w||0)*(+st.r||0)),0),0);
+}
+// Fallback figure for the metric slot when there's no check-in time to show.
+function _fmtDurShort(sets){return sets+'';}
+
+// Override row — train something other than the scheduled split. Present on
+// every day including Rest, which replaces the old "Rest day 💤" panel and its
+// separate "Train anyway" button with one control that reads the same on all
+// seven days.
+//
+// Only the date is interpolated into the handler, never the workout name.
+// openOverrideModal() re-derives the workout from the date, so no display
+// string is ever concatenated into JS source — the failure mode that has
+// blanked this app before.
+function overrideRowHtml(ds,workout){
+  return`
+  <button class="trow is-tap" onclick="openOverrideModal('${ds}')">
+    <div class="trow-main">
+      <div class="trow-title">Change today's workout</div>
+      <div class="trow-sub">Currently ${esc(workout)}</div>
+    </div>
+    <svg class="ic trow-chev" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>`;
+}
+
+// Tomorrow's workout, so the split is visible one day ahead.
+function tomorrowRowHtml(ds){
+  const [y,m,d]=ds.split('-').map(Number);
+  // Local date arithmetic. Date rolls the month/year over on its own; using
+  // toISOString here would shift the day back at UTC+5:30.
+  const t=new Date(y,m-1,d+1);
+  const tds=dateToStr(t);
+  const w=getWorkoutForDate(tds);
+  const dn=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][t.getDay()];
+  return`
+  <div class="trow">
+    <div class="trow-main"><div class="trow-title" style="font-weight:var(--fw-regular);color:var(--sub);font-size:var(--fs-sm)">Tomorrow · ${dn}</div></div>
+    <div class="trow-val">${w}</div>
   </div>`;
 }
 
@@ -2362,27 +2453,10 @@ function renderToday(){
     const dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][dow];
 
     // CTA buttons
-    let cta='';
-    if(isRest){
-      cta=`<div class="rest-note">Rest day 💤 — recover and grow</div>
-      <div class="today-cta" style="margin-top:10px">
-        <button class="btn-ghost" style="flex:1;font-size:12px" onclick="openOverrideModal('${ds}','${workout}')">Train anyway</button>
-      </div>`;
-    } else {
-      const logged=getSessions().find(s=>s.date===ds);
-      if(logged){
-        cta=`<div class="today-cta">
-          <span class="today-logged"><svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>Logged</span>
-          <button class="btn-ghost" style="flex:1" onclick="nav('log')">Add / Edit</button>
-          <button class="btn-ghost btn-icon" aria-label="Change today's workout" onclick="openOverrideModal('${ds}','${workout}')"><svg class="ic" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
-        </div>`;
-      } else {
-        cta=`<div class="today-cta">
-          <button class="btn-primary ripple-host" onclick="quickLog('${workout}')" style="flex:1">Log Today's ${workout}</button>
-          <button class="btn-ghost btn-icon" aria-label="Change today's workout" onclick="openOverrideModal('${ds}','${workout}')"><svg class="ic" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg></button>
-        </div>`;
-      }
-    }
+    // The old CTA block lived here: a rest-day panel, a "Logged" pill and two
+    // variants of a log button, each with its own inline override icon. All of
+    // it is now the card's foot row, built in buildTodayFoot() via
+    // addEventListener rather than interpolated onclick attributes.
 
     // Streak
     const loggedDates=new Set(getSessions().map(s=>s.date));
@@ -2404,30 +2478,118 @@ function renderToday(){
       .filter(s=>s.date>=weekStartStr&&s.date<=ds)
       .reduce((a,s)=>a+s.exercises.reduce((b,e)=>b+e.sets.length,0),0);
 
-    // Render. The dial is the hero; streak and week-sets drop to a quiet
-    // footer row so exactly one element carries the weight of the card.
-    const workoutHtml=`
-      <div class="today-workout">
-        <span class="workout-chip ${chipClass(workout)}">${workout}</span>
-        ${isOverridden?`<span class="override-chip">custom</span>`:''}
-      </div>`;
-    const footStats=[
-      streak2>1?`<span class="hero-stat"><svg class="ic ic-sm" viewBox="0 0 24 24"><path d="M12 22c4.4 0 7-2.8 7-6.4 0-3.9-2.6-6.2-4-8.6-1-1.7-1.2-3.2-1.2-4.5-1.9.9-3.6 2.6-4.4 4.5-.7 1.6-.6 3.1-.3 4.3-1.3-.4-2-1.5-2.4-2.6C5.6 10 5 11.9 5 13.9 5 18.2 7.9 22 12 22z"/></svg><b>${streak2}</b> day streak</span>`:'',
-      weekSets>0?`<span class="hero-stat"><b>${weekSets}</b> sets this week</span>`:''
-    ].filter(Boolean).join('');
+    // ── THE CARD ──
+    // One credit-card block with three states, because the useful content
+    // differs completely between them. Before the gym you need the plan; mid
+    // session you need the clock and what's left; afterwards you need the
+    // result. Showing all three at once meant two thirds was always noise.
+    const logged=getSessions().find(s=>s.date===ds);
+    const planned=isRest?0:getMachines(workout).length;
+    const dateLine=`${dn.slice(0,3).toUpperCase()} ${now.getDate()} ${MONTHS[now.getMonth()].toUpperCase()}`;
+    const streakChip=streak2>1
+      ? `<span class="tcard-streak" title="${streak2} sessions in a row">🔥 ${streak2}</span>` : '';
+
+    let cardBody;
+    if(_gymSessionStart){
+      // LIVE. The clock is the headline; #gymTimerDisplay is the id tickGymTimer
+      // already writes into every second, so it keeps working untouched.
+      const doneEx=logged?logged.exercises.length:0;
+      const vol=logged?sessionVolume(logged):0;
+      const pct=planned?Math.min(100,Math.round(doneEx/planned*100)):0;
+      cardBody=`
+        <div class="tcard-top">
+          <div>
+            <div class="tcard-eyebrow">In the gym · since ${_fmtTime(new Date(_gymSessionStart))}</div>
+            <div class="tcard-day">${esc(workout)}</div>
+          </div>${streakChip}
+        </div>
+        <div class="tcard-metrics">
+          <div>
+            <div class="tcard-metric-val live" id="gymTimerDisplay">${_elapsedStr(_gymSessionStart)}</div>
+            <div class="tcard-metric-label">Elapsed</div>
+          </div>
+          <div>
+            <div class="tcard-metric-val">${vol?vol.toLocaleString():'—'}</div>
+            <div class="tcard-metric-label">${vol?'kg volume':'no sets yet'}</div>
+          </div>
+          <div>
+            <div class="tcard-metric-val">${doneEx}<span style="color:var(--muted)">/${planned}</span></div>
+            <div class="tcard-metric-label">Exercises</div>
+          </div>
+        </div>
+        <div class="tcard-fill"></div>
+        <div class="tcard-bar"><div class="tcard-bar-fill" style="width:${pct}%"></div></div>
+        <div class="tcard-foot" id="tcardFoot"></div>`;
+    } else if(logged){
+      // DONE. Volume against the last time he did this same workout, which is
+      // the only comparison that means anything for a split.
+      const vol=sessionVolume(logged);
+      const prev=getSessions()
+        .filter(s=>canonWorkout(s.workout)===workout&&s.date<ds)
+        .sort((a,b)=>b.date.localeCompare(a.date))[0];
+      const prevVol=prev?sessionVolume(prev):0;
+      const delta=prevVol?Math.round((vol-prevVol)/prevVol*100):null;
+      const sets=logged.exercises.reduce((a,e)=>a+e.sets.length,0);
+      const entry=gymLogByDate()[ds];
+      cardBody=`
+        <div class="tcard-top">
+          <div>
+            <div class="tcard-eyebrow">${dateLine} · Logged ✓</div>
+            <div class="tcard-day">${esc(workout)}</div>
+          </div>${streakChip}
+        </div>
+        <div class="tcard-metrics">
+          <div>
+            <div class="tcard-metric-val">${vol.toLocaleString()}</div>
+            <div class="tcard-metric-label">kg volume</div>
+          </div>
+          <div>
+            <div class="tcard-metric-val">${entry?entry.durStr:_fmtDurShort(sets)}</div>
+            <div class="tcard-metric-label">${entry?'at gym':sets+' sets'}</div>
+          </div>
+        </div>
+        <div class="tcard-sub">${logged.exercises.length} exercises · ${sets} sets${
+          delta!==null?` · <b>${delta>=0?'+':''}${delta}%</b> vs ${fmtDate(prev.date)}`:''}</div>
+        <div class="tcard-fill"></div>
+        <div class="tcard-foot" id="tcardFoot"></div>`;
+    } else {
+      // IDLE. What today is, what's still recovering, and how to start.
+      // Rest is stated as a fact in the eyebrow rather than framed as a panel
+      // telling him to rest — the card looks the same on all seven days.
+      const rec=recoveringSummary();
+      cardBody=`
+        <div class="tcard-top">
+          <div>
+            <div class="tcard-eyebrow">${dateLine}${isOverridden?' · Custom':''}</div>
+            <div class="tcard-day">${esc(isRest?'Rest':workout)}</div>
+            <div class="tcard-sub">${
+              isRest?'No session scheduled'
+                   :`${planned} exercise${planned===1?'':'s'} · ${weekSets} sets logged this week`}</div>
+          </div>${streakChip}
+        </div>
+        <div class="tcard-fill"></div>
+        <div class="tcard-metrics" style="margin-top:0">
+          <div style="min-width:0">
+            <div class="tcard-metric-label">Recovering</div>
+            <div class="tcard-sub" style="margin-top:2px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(rec.text)}</div>
+          </div>
+        </div>
+        <div class="tcard-foot" id="tcardFoot"></div>`;
+    }
+
     document.getElementById('todayCard').innerHTML=
-      readinessHeroHtml(dn,`${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}`,workoutHtml)
-      +cta
+      `<div class="tcard${_gymSessionStart?' is-live':''}${isRest&&!_gymSessionStart?' is-rest':''}">${cardBody}</div>`
       +absRowHtml(ds)
-      +gymTimerRow()
-      +(footStats?`<div class="hero-foot">${footStats}</div>`:'');
+      +overrideRowHtml(ds,workout)
+      +tomorrowRowHtml(ds);
 
     // Restart gym timer tick if session is active
     if(_gymSessionStart&&!_gymTimerInterval){
       _gymTimerInterval=setInterval(tickGymTimer,1000);
     }
-    // Build gym timer row via DOM (avoids inline string escaping issues)
-    requestAnimationFrame(buildGymTimerRow);
+    // Foot buttons are attached after the card is in the DOM, via
+    // addEventListener rather than interpolated onclick attributes.
+    requestAnimationFrame(buildTodayFoot);
   }catch(err){
     console.error('renderToday error:',err);
     // Fallback — show minimal today card so app isn't blank
@@ -2435,12 +2597,20 @@ function renderToday(){
     if(tc){
       const now=new Date();
       const dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][now.getDay()];
-      tc.innerHTML=`<div class="today-day">${dn}</div>
-        <div class="today-date">${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}</div>
-        <div class="today-cta" style="margin-top:12px">
-          <button class="btn-ghost btn-wide" onclick="forceReloadSessions()"><svg class="ic" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>Tap to reload data</button>
+      // Fallback card. Keeps the .tcard shell so a render failure still looks
+      // like the app rather than a broken page, and offers the one action that
+      // recovers from most causes.
+      tc.innerHTML=`<div class="tcard">
+        <div class="tcard-top"><div>
+          <div class="tcard-eyebrow">${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()}</div>
+          <div class="tcard-day">${dn}</div>
+        </div></div>
+        <div class="tcard-sub">Could not read your sessions.</div>
+        <div class="tcard-fill"></div>
+        <div class="tcard-foot">
+          <button class="btn-ghost" onclick="forceReloadSessions()">Reload data</button>
         </div>
-        ${gymTimerRow()}`;
+      </div>`;
     }
   }
 }
@@ -3116,41 +3286,36 @@ function getAllExHistory(){
 }
 function renderProgress(){
   renderCalendar();
-  const total=getSessions().length;
   const allEx=getAllExHistory();
-  const totalSets=getSessions().reduce((a,s)=>a+s.exercises.reduce((b,e)=>b+e.sets.length,0),0);
-  // streak calc
-  const dates=[...new Set(getSessions().map(s=>s.date))].sort((a,b)=>b.localeCompare(a));
-  let streak=0;const td=new Date();
-  for(let i=0;i<60;i++){
-    const d=new Date(td);d.setDate(td.getDate()-i);
-    const ds=dateToStr(d);
-    const workout=getWorkoutForDate(ds);
-    if(workout==='Rest')continue;
-    if(dates.includes(ds))streak++;
-    else if(i>0)break;
+  const sel=document.getElementById('progExSelect');const prev=sel.value;
+  sel.innerHTML='<option value="">— pick a machine —</option>'+Object.keys(allEx).sort().map(n=>`<option value="${esc(n)}"${n===prev?' selected':''}>${esc(n)}</option>`).join('');
+  renderLineChart();
+  renderGymHistorySection();
+}
+
+// Volume by muscle. Moved off Progress, which had six cards stacked on it, and
+// onto Lifts where the other per-exercise views live. The bar length already
+// encodes the number, so hue was free to encode nothing — it used to come from
+// a 20-entry per-muscle rainbow, which put saturated red and green on a sorted
+// magnitude chart where they read as good/bad rather than as "chest" and
+// "triceps". Rank carries the emphasis instead: the leaders are brightest and
+// it fades down the list.
+function renderVolChart(){
+  const el=document.getElementById('volChart');
+  if(!el)return;
+  const vol=getVolByMuscle();
+  const entries=Object.entries(vol).sort((a,b)=>b[1]-a[1]);
+  if(!entries.length){
+    el.innerHTML='<div class="empty-note">No sets logged yet.</div>';
+    return;
   }
-  document.getElementById('statsRow').innerHTML=`
-    <div class="stat-box"><div class="stat-box-label">Sessions</div><div class="stat-box-val">${total}</div><div class="stat-box-sub">all time</div></div>
-    <div class="stat-box"><div class="stat-box-label">Total Sets</div><div class="stat-box-val">${totalSets}</div><div class="stat-box-sub">all time</div></div>
-    <div class="stat-box"><div class="stat-box-label">Streak</div><div class="stat-box-val">${streak}</div><div class="stat-box-sub">sessions</div></div>
-    <div class="stat-box"><div class="stat-box-label">Machines</div><div class="stat-box-val">${Object.keys(allEx).length}</div><div class="stat-box-sub">tracked</div></div>`;
-  const vol=getVolByMuscle();const maxV=Math.max(...Object.values(vol),1);
-  // The bar length already encodes the number, so hue was free to encode
-  // nothing — it used to come from a 20-entry per-muscle rainbow, which put
-  // saturated red and green on a sorted magnitude chart where they read as
-  // good/bad rather than as "chest" and "triceps". Rank carries the emphasis
-  // instead: the leaders are brightest and it fades down the list.
-  document.getElementById('volChart').innerHTML=Object.entries(vol).sort((a,b)=>b[1]-a[1]).map(([m,v],i)=>`
+  const maxV=Math.max(...Object.values(vol),1);
+  el.innerHTML=entries.map(([m,v],i)=>`
     <div class="vol-row" style="animation:fadeUp 0.3s ${i*0.04}s both">
-      <div class="vol-name">${m}</div>
+      <div class="vol-name">${esc(m)}</div>
       <div class="vol-track"><div class="vol-fill" style="width:${(v/maxV*100).toFixed(1)}%;opacity:${Math.max(0.32,1-i*0.055).toFixed(2)}"></div></div>
       <div class="vol-val">${v}r</div>
     </div>`).join('');
-  const sel=document.getElementById('progExSelect');const prev=sel.value;
-  sel.innerHTML='<option value="">— pick a machine —</option>'+Object.keys(allEx).sort().map(n=>`<option value="${n}"${n===prev?' selected':''}>${n}</option>`).join('');
-  renderLineChart();
-  renderGymHistorySection();
 }
 
 // ═══════════════════════════════════════
@@ -3273,13 +3438,36 @@ function renderCalendar(){
         <div class="cal-stat-val">${val}</div>
         <div class="cal-stat-label">${label}</div>
       </div>`).join('');
+
+    // ── all-time footer ──
+    // The four stat boxes that used to sit above the calendar, folded into one
+    // line underneath it. Gym days counts check-ins, which is the same
+    // definition the grid above uses, so the two can't disagree.
+    const allGymDays=Object.keys(gym).length;
+    const allSessions=getSessions().length;
+    const allSets=getSessions().reduce(
+      (a,s)=>a+s.exercises.reduce((b,e)=>b+e.sets.length,0),0);
+    const allMachines=Object.keys(getAllExHistory()).length;
+    // Field is `duration` (seconds) — see the entry built in _doCheckout().
+    const allSec=(getPrefs().gymLog||[]).reduce((a,e)=>a+(e.duration||0),0);
+    const at=document.getElementById('calAllTime');
+    if(at)at.innerHTML=
+      `<span><b>${allGymDays}</b> gym days</span>`+
+      `<span><b>${allSessions}</b> logged</span>`+
+      `<span><b>${allSets}</b> sets</span>`+
+      `<span><b>${allMachines}</b> machines</span>`+
+      (allSec?`<span><b>${_fmtTotalMins(allSec)}</b> total</span>`:'')+
+      `<span style="color:var(--muted)">all time</span>`;
   }catch(err){
     console.error('renderCalendar:',err);
     grid.innerHTML='<div class="empty-note" style="grid-column:1/-1">Calendar unavailable</div>';
   }
 }
 
-// Day detail — check-in time, duration, trained muscles, abs state.
+// Day detail — check-in time, duration, trained muscles, abs state, and for any
+// day that is not in the future, an editor. Forgetting to log is the normal
+// case, not the exception, so every field a day owns is reachable from here:
+// the workout, the check-in/out times, the abs mark, and a delete for the lot.
 function showCalDay(ds){
   const entry=gymLogByDate()[ds];
   const s=sessionsByDate()[ds];
@@ -3287,6 +3475,7 @@ function showCalDay(ds){
   const [yy,mm,dd]=ds.split('-').map(Number);
   const dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][new Date(yy,mm-1,dd).getDay()];
   const isAbs=isAbsDay(ds),absDone=absDoneOn(ds);
+  const isFuture=ds>todayStr();
 
   // Trained muscle groups — names only, per the split. No per-set detail.
   let muscles=[];
@@ -3306,6 +3495,21 @@ function showCalDay(ds){
   if(muscles.length)rows.push(['Trained',muscles.join(' · ')]);
   if(isAbs)rows.push(['Abs',absDone?'Done ✓':'Not marked']);
 
+  // The editor is built as static markup and wired by addEventListener below.
+  // Nothing from the day's data is interpolated into an inline handler.
+  const editor=isFuture?'<div class="day-detail-empty">Future day — nothing to edit yet.</div>':`
+    <div class="day-edit">
+      <div class="day-edit-title">Edit this day</div>
+      <button class="btn-ghost day-edit-full" id="calEditLog">${s?'Edit workout':'Log a workout'}</button>
+      <div class="row2 day-edit-times">
+        <div class="field"><label>Check in</label><input type="time" id="calEditIn" value="${entry?esc(entry.checkIn):''}"></div>
+        <div class="field"><label>Check out</label><input type="time" id="calEditOut" value="${entry?esc(entry.checkOut):''}"></div>
+      </div>
+      <button class="btn-ghost day-edit-full" id="calSaveTimes">${entry?'Update times':'Add check-in'}</button>
+      ${isAbs?`<button class="btn-ghost day-edit-full" id="calToggleAbs">${absDone?'Unmark abs':'Mark abs done'}</button>`:''}
+      ${(entry||s||absDone)?'<button class="day-edit-del" id="calDeleteDay">Delete this day’s data</button>':''}
+    </div>`;
+
   document.getElementById('muscleDetailContent').innerHTML=`
     <div class="muscle-detail-header">
       <div class="muscle-detail-dot${entry?' on':''}"></div>
@@ -3314,11 +3518,89 @@ function showCalDay(ds){
     </div>
     ${rows.map(([k,v])=>`
       <div class="settings-row day-detail-row">
-        <div class="settings-row-sub" style="margin-top:0">${k}</div>
-        <div class="settings-row-label day-detail-val">${v}</div>
+        <div class="settings-row-sub" style="margin-top:0">${esc(k)}</div>
+        <div class="settings-row-label day-detail-val">${esc(v)}</div>
       </div>`).join('')}
-    ${!entry&&!s?'<div class="day-detail-empty">Nothing logged for this day.</div>':''}`;
+    ${!entry&&!s?'<div class="day-detail-empty">Nothing logged for this day.</div>':''}
+    ${editor}`;
+
+  const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener('click',fn);};
+  on('calEditLog',()=>{closeModal('muscleModal');nav('log');initLogForm(ds);});
+  on('calSaveTimes',()=>calSaveDayTimes(ds));
+  on('calToggleAbs',()=>{toggleAbsDone(ds);showCalDay(ds);});
+  on('calDeleteDay',()=>calDeleteDay(ds));
+
   openModal('muscleModal');
+}
+
+function _parseHM(v){
+  const m=/^(\d{1,2}):(\d{2})$/.exec((v||'').trim());
+  if(!m)return null;
+  const h=+m[1],mi=+m[2];
+  if(h>23||mi>59)return null;
+  return h*3600+mi*60;
+}
+
+// Writes (or rewrites) the gym log entry for one date from the two time inputs.
+// A checkout earlier than the check-in is read as crossing midnight rather than
+// rejected — that is a real session, not a typo.
+function calSaveDayTimes(ds){
+  const inV=document.getElementById('calEditIn').value;
+  const outV=document.getElementById('calEditOut').value;
+  const a=_parseHM(inV),b=_parseHM(outV);
+  if(a==null||b==null){toast('Enter both times');return;}
+  let elapsed=b-a;
+  if(elapsed<0)elapsed+=86400;
+  if(elapsed===0){toast('Check-out matches check-in');return;}
+  if(elapsed>12*3600){toast('That is over 12 hours — check the times');return;}
+
+  const prefs={...getPrefs()};
+  prefs.gymLog=(prefs.gymLog||[]).filter(e=>e.date!==ds);
+  prefs.gymLog.unshift({
+    id:'gym'+Date.now(),
+    date:ds,
+    checkIn:inV,
+    checkOut:outV,
+    duration:elapsed,
+    durStr:_fmtDur(elapsed)
+  });
+  // Newest first, matching the order _doCheckout() maintains.
+  prefs.gymLog.sort((x,y)=>y.date.localeCompare(x.date));
+  if(prefs.gymLog.length>180)prefs.gymLog=prefs.gymLog.slice(0,180);
+  window._prefs=prefs;
+  window._savePrefs(prefs);
+  toast('Times saved','success');
+  renderCalendar();renderGymHistorySection();renderToday();
+  showCalDay(ds);
+}
+
+// Everything this date owns: the check-in, the session, the abs mark. Behind a
+// confirm because there is no undo path that could restore all three together.
+function calDeleteDay(ds){
+  const sess=getSessions().filter(s=>s.date===ds);
+  const hadGym=!!gymLogByDate()[ds];
+  const parts=[];
+  if(hadGym)parts.push('the check-in');
+  if(sess.length)parts.push(sess.length===1?'1 logged session':sess.length+' logged sessions');
+  if(absDoneOn(ds))parts.push('the abs mark');
+  if(!parts.length)return;
+  if(!confirm('Delete '+parts.join(', ')+' for '+fmtDate(ds)+'? This cannot be undone.'))return;
+
+  const prefs={...getPrefs()};
+  if(hadGym)prefs.gymLog=(prefs.gymLog||[]).filter(e=>e.date!==ds);
+  prefs.absLog=absLog().filter(d=>d!==ds);
+  window._prefs=prefs;
+  try{localStorage.setItem('ll_cache_prefs',JSON.stringify(prefs));}catch(e){}
+  window._savePrefs(prefs);
+
+  sess.forEach(s=>{
+    window._sessions=window._sessions.filter(x=>x.id!==s.id);
+    window._deleteSession(s.id);
+  });
+
+  closeModal('muscleModal');
+  toast('Day cleared');
+  renderCalendar();renderGymHistorySection();renderToday();renderWeekStrip();renderRecent();
 }
 
 function renderGymHistorySection(){
@@ -3409,11 +3691,19 @@ function renderPRs(){
     const best=entries.reduce((a,b)=>b.maxW>a.maxW?b:a,entries[0]);
     return{name,weight:best.maxW,reps:best.maxR,date:best.date,muscle:best.muscle};
   }).sort((a,b)=>b.weight-a.weight);
-  document.getElementById('prList').innerHTML=prs.map((p,i)=>`
-    <div class="pr-row" style="animation:fadeUp 0.3s ${i*0.04}s both">
-      <div><div class="pr-name">${p.name}</div><div class="pr-muscle">${p.muscle||''}</div></div>
-      <div style="text-align:right"><div class="pr-val">${p.weight===0?'BW':p.weight+'kg'} × ${p.reps||'?'}r</div><div class="pr-date">${fmtDate(p.date)}</div></div>
-    </div>`).join('');
+  const list=document.getElementById('prList');
+  if(!prs.length){
+    list.innerHTML='<div class="empty-note">No lifts logged yet. Your first session sets every PR.</div>';
+  }else{
+    // Machine, muscle, weight x reps, and the date it was hit in the smallest
+    // type on the row — it's provenance, not a headline.
+    list.innerHTML=prs.map((p,i)=>`
+      <div class="pr-row" style="animation:fadeUp 0.3s ${i*0.04}s both">
+        <div style="min-width:0"><div class="pr-name">${esc(p.name)}</div><div class="pr-muscle">${esc(p.muscle||'')}</div></div>
+        <div style="text-align:right;flex-shrink:0"><div class="pr-val">${p.weight===0?'BW':p.weight+'kg'} × ${p.reps||'?'}r</div><div class="pr-date">${fmtDate(p.date)}</div></div>
+      </div>`).join('');
+  }
+  renderVolChart();
 }
 
 // ── EXPORT ──
@@ -3451,7 +3741,10 @@ function copyExport(){
 // ── DAY OVERRIDE ──
 let _overrideDate=null,_overridePending=null;
 const WORKOUT_LIST=['Chest + Biceps','Legs','Shoulders','Back + Triceps','Arms','Arms + Forearms','Chest + Back','Full Body','Cardio','Rest'];
+// currentWorkout is optional. Callers that already have it pass it; the
+// override row omits it so no workout name is interpolated into its handler.
 function openOverrideModal(ds,currentWorkout){
+  if(currentWorkout==null)currentWorkout=getWorkoutForDate(ds);
   _overrideDate=ds;_overridePending=currentWorkout;
   const d=new Date(ds+'T12:00:00');
   const dn=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d.getDay()];
@@ -4393,39 +4686,46 @@ function gymTimerRow(){
   return '<div id="gymTimerContainer"></div>';
 }
 
-function buildGymTimerRow(){
-  // Compact single-line widget for the Today card.
-  // Full check-in/out history lives in the Progress tab (renderGymHistorySection).
-  const container=document.getElementById('gymTimerContainer');
-  if(!container)return;
-  container.innerHTML='';
+// The Today card's action row. Buttons are created and wired with
+// addEventListener — never written as onclick="fn('${var}')", which is the
+// pattern that has blank-screened this app before.
+//
+// The blinking LED is gone. A pulsing dot competed for attention once a second,
+// forever, to say something the running clock beside it already said — and on
+// an OLED phone it was the only animated pixel on an otherwise still screen.
+// "In the gym · since 6:05" plus a live clock is the same information, stated
+// once.
+function buildTodayFoot(){
+  const foot=document.getElementById('tcardFoot');
+  if(!foot)return;
+  foot.innerHTML='';
+  const ds=todayStr();
+  const logged=getSessions().find(s=>s.date===ds);
+  const workout=getWorkoutForDate(ds);
 
-  const wrap=document.createElement('div');
-  wrap.className='gym-compact';
-
-  const dot=document.createElement('div');
-  dot.className='gym-compact-dot'+(_gymSessionStart?' live':'');
-
-  const text=document.createElement('div');
-  text.className='gym-compact-text';
+  const mk=(cls,label,fn)=>{
+    const b=document.createElement('button');
+    b.className=cls;
+    b.textContent=label;
+    b.addEventListener('click',fn);
+    return b;
+  };
 
   if(_gymSessionStart){
-    text.innerHTML='In gym · <span class="gym-compact-time" id="gymTimerDisplay">'+_elapsedStr(_gymSessionStart)+'</span>';
-    const outBtn=document.createElement('button');
-    outBtn.className='gym-compact-btn end';
-    outBtn.textContent='Check Out';
-    outBtn.addEventListener('click',endGymSession);
-    wrap.appendChild(dot);wrap.appendChild(text);wrap.appendChild(outBtn);
+    // Mid-session: logging sets and leaving are the only two things to do.
+    foot.appendChild(mk('btn-ghost',logged?'Add sets':'Log sets',()=>quickLog(workout)));
+    foot.appendChild(mk('btn-primary ripple-host','Check out',endGymSession));
+  } else if(logged){
+    foot.appendChild(mk('btn-ghost','Edit session',()=>nav('log')));
+    foot.appendChild(mk('btn-ghost','Check in',startGymSession));
   } else {
-    text.textContent='Gym session';
-    const inBtn=document.createElement('button');
-    inBtn.className='gym-compact-btn';
-    inBtn.textContent='Check In';
-    inBtn.addEventListener('click',startGymSession);
-    wrap.appendChild(dot);wrap.appendChild(text);wrap.appendChild(inBtn);
+    // Idle: one primary that both starts the clock and opens the log form, so
+    // arriving at the gym is a single tap instead of two.
+    foot.appendChild(mk('btn-primary ripple-host','Check in · start',()=>{
+      startGymSession();
+      if(workout!=='Rest')quickLog(workout);
+    }));
   }
-
-  container.appendChild(wrap);
 }
 
 // Restore session timer if page was refreshed mid-session
