@@ -15,7 +15,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <title>LiftLog</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Archivo:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 :root{
   /* ── SURFACES ──
      Depth comes from lightness steps, not from outlines. Each step is a
@@ -102,17 +102,29 @@
    field is already the most prominent thing in a form by virtue of its box —
    it does not need to win on size too. */
 --fs-input:16px;
-  /* display sizes — Bebas Neue only */
+  /* Display sizes — Archivo only. These are NOT interchangeable with the --fs-*
+     scale above: --fs-* is body type in Inter, --fd-* is display type in
+     Archivo, and mixing the two is how a 10px mono eyebrow ended up sitting
+     under a 26px name with nothing in between. */
   --fd-xs:calc(19px*var(--ui-scale));--fd-sm:calc(22px*var(--ui-scale));
   --fd-md:calc(24px*var(--ui-scale));--fd-lg:calc(26px*var(--ui-scale));
   --fd-xl:calc(29px*var(--ui-scale));--fd-2xl:calc(46px*var(--ui-scale));
-  /* --lh-display is 1 by design: Bebas Neue has a tall cap-height and no
-     descender to speak of, and the timer strip is a fixed 50px. */
-  --lh-display:1.04;--lh-tight:1.15;--lh-snug:1.35;--lh-normal:1.5;--lh-relaxed:1.6;
+  /* --lh-display and --ls-display are tuned for Archivo, the display face.
+     Archivo is a grotesque with a normal descender and a moderate cap-height,
+     unlike the Bebas Neue these tokens were originally set for — so the old
+     1.04 line-height clipped descenders and the -0.6px tracking made the
+     workout name read as cramped rather than clean. 1.16 clears the descender
+     on a name like "Chest + Biceps"; -0.2px is a light optical correction at
+     display size, not a squeeze. */
+  --lh-display:1.16;--lh-tight:1.15;--lh-snug:1.35;--lh-normal:1.5;--lh-relaxed:1.6;
   --fw-normal:400;--fw-med:500;--fw-semi:600;--fw-bold:700;--fw-black:800;
-  --ls-label:0.8px;--ls-tight:-0.2px;--ls-display:-0.6px;
+  --ls-label:0.8px;--ls-tight:-0.2px;--ls-display:-0.2px;
   --font-sans:'Inter',sans-serif;
-  --font-display:'Inter',sans-serif;
+  /* Archivo carries the display role: the workout name and the big metric
+     numbers. "Clean minimal bold" comes from the letterforms at 600, not from
+     pushing Inter to 800 — a weight that far up in the same family as the body
+     text reads as shouting rather than as hierarchy. */
+  --font-display:'Archivo','Inter',sans-serif;
   --font-mono:'JetBrains Mono',monospace;
 
   /* ── SHADOWS + ELEVATION ──
@@ -207,11 +219,15 @@ body{background:var(--bg);color:var(--text);font-family:var(--font-sans);min-hei
   text-transform:uppercase;letter-spacing:var(--ls-label);line-height:var(--lh-snug);
 }
 
-/* Display type — Bebas Neue. Single weight, so only size/spacing vary. */
+/* Display type — Archivo at 600. The comment here used to say "Bebas Neue,
+   single weight" long after the family had been swapped to Inter, which is how
+   the workout name ended up as Inter 800: the heaviest weight in the same
+   family as the body text, tracked -0.6px. That reads as shouting, not as
+   hierarchy. Archivo 600 separates by shape instead of by force. */
 .form-heading,.modal-title,.tcard-day,.tcard-metric-val,.timer-display,
 .gts-time,.muscle-stat-val,.logo,.auth-logo{
   font-family:var(--font-display);line-height:var(--lh-display);
-  font-weight:var(--fw-black);letter-spacing:var(--ls-display);
+  font-weight:var(--fw-semi);letter-spacing:var(--ls-display);
   /* Tabular figures: without this every timer tick and weight change
      shifts the glyph widths and the number visibly jitters. */
   font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1;
@@ -325,15 +341,22 @@ padding-top:env(safe-area-inset-top,0px);}
    hand. It replaced a readiness dial that was pretty and told him nothing he
    acted on. The proportion is 1.586:1, the ISO/IEC 7810 ID-1 ratio every bank
    card uses, so it reads as an object rather than a panel that happens to be
-   short. min-height is the floor for the two-metric row at the Large font
-   setting; below that the aspect ratio would clip the footer buttons.
+   short.
+
+   min-height is a FLOOR, and it is scaled by --ui-scale on purpose. The card's
+   height comes from its width via the aspect ratio, but everything inside it is
+   type — so at the Large font setting the content grows and the container does
+   not, and the foot gets clipped with no warning. Scaling the floor by the same
+   factor the type uses keeps the card square with its contents. It only binds at
+   Large (204*1.133 = 231px, above the 216px the ratio gives on a 375pt screen);
+   at Default and Small the ratio still governs and the card is exactly ID-1.
 
    It is the only element in the app with its own surface treatment. Everything
    else is flat --s1. The rule "colour means measurement, never chrome" still
    holds: the gradient is neutral, and the only hue on the card is the live
    timer and the progress bar, both of which are measurements. */
 .tcard{position:relative;overflow:hidden;
-  aspect-ratio:1.586/1;min-height:196px;
+  aspect-ratio:1.586/1;min-height:calc(204px*var(--ui-scale));
   display:flex;flex-direction:column;
   padding:var(--sp-4);margin-bottom:var(--sp-3);
   border-radius:var(--r-xl);border:1px solid var(--border2);
@@ -357,10 +380,32 @@ padding-top:env(safe-area-inset-top,0px);}
 .tcard.is-rest{background:linear-gradient(150deg,var(--s2) 0%,var(--s1) 55%,#0b0b0e 100%)}
 
 .tcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-3)}
-.tcard-eyebrow{font-size:var(--fs-xs);color:var(--sub);font-family:var(--font-mono);
-  letter-spacing:0.5px;text-transform:uppercase}
+/* ── ONE MICRO-LABEL, NOT FOUR ──
+   The card used to carry four different small sizes: a 10px mono eyebrow, 10px
+   uppercase metric labels, an 11px sub line and an 11px meta value. Four sizes
+   inside 200px of height read as clutter rather than as hierarchy, because none
+   of the steps between them was big enough to mean anything.
+
+   There are now exactly two: .tcard-label (11px, uppercase, semibold, --sub)
+   for anything naming a value, and .tcard-value (14px, --text2) for the value
+   itself. Uppercase stays — it is what separates a label from a reading at a
+   glance — but it is carried by weight and tracking instead of by being tiny. */
+.tcard-label{font-size:var(--fs-sm);font-family:var(--font-sans);
+  font-weight:var(--fw-semi);color:var(--sub);text-transform:uppercase;
+  letter-spacing:var(--ls-label);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.tcard-value{font-size:var(--fs-lg);color:var(--text2);
+  margin-top:var(--sp-05);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+
+.tcard-eyebrow{font-size:var(--fs-sm);color:var(--muted);font-family:var(--font-sans);
+  font-weight:var(--fw-semi);letter-spacing:var(--ls-label);text-transform:uppercase}
+/* No line-height here. It used to say line-height:1, which overrode the
+   --lh-display:1.16 that the shared display rule sets — and 1.0 clips Archivo's
+   descenders, so the p in "Triceps" lost its tail. The shared rule is tuned for
+   this face; let it win. */
 .tcard-day{font-size:var(--fd-lg);letter-spacing:var(--ls-display);color:var(--acc);
-  margin-top:2px;line-height:1}
+  margin-top:var(--sp-05)}
 /* .tcard-workout wrapped the split chip in a flex-wrap row back when the chip
    shared that line with the abs dot and a rest note. The chip is the only
    thing there now and .tcard-day already carries its own spacing. */
@@ -376,26 +421,61 @@ padding-top:env(safe-area-inset-top,0px);}
    the card holds, so the buttons sit on the same line in all three states. */
 .tcard-fill{flex:1;min-height:var(--sp-2)}
 
-/* Three metrics have to fit across a 343px card on an iPhone SE, so the gap is
-   sp-4 rather than sp-5 and each column is allowed to shrink. */
-.tcard-metrics{display:flex;gap:var(--sp-4);margin-top:var(--sp-3);min-width:0}
-.tcard-metrics>div{min-width:0}
+/* Metrics spread across the card, not huddled on the left. gap:var(--sp-4) with
+   intrinsic-width columns left every metric packed against the leading edge and
+   a third of the card empty — which is exactly the "tightly packed on only one
+   side" the card was reported for. flex:1 1 0 gives each column an equal share
+   of the full width instead, so three metrics land on thirds and two on halves,
+   and the right edge of the card is used. */
+.tcard-metrics{display:flex;gap:var(--sp-3);margin-top:var(--sp-3);min-width:0}
+.tcard-metrics>div{flex:1 1 0;min-width:0}
 .tcard-metric-val{font-size:var(--fd-md);letter-spacing:var(--ls-display);
-  color:var(--text);line-height:1;white-space:nowrap}
-.tcard-metric-val.live{color:var(--rec-ready)}
-.tcard-metric-label{font-size:var(--fs-xs);color:var(--muted);margin-top:2px;
-  text-transform:uppercase;letter-spacing:0.6px;white-space:nowrap;
+  color:var(--text);line-height:1;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
-.tcard-sub{font-size:var(--fs-sm);color:var(--sub);margin-top:var(--sp-2)}
+.tcard-metric-val.live{color:var(--rec-ready)}
+/* Kept as an alias of .tcard-label so the LIVE state's markup didn't have to be
+   rewritten to prove the type change. Same declarations, one place. */
+.tcard-metric-label{font-size:var(--fs-sm);font-family:var(--font-sans);
+  font-weight:var(--fw-semi);color:var(--sub);margin-top:var(--sp-05);
+  text-transform:uppercase;letter-spacing:var(--ls-label);white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.tcard-sub{font-size:var(--fs-lg);color:var(--sub);margin-top:var(--sp-2)}
 .tcard-sub b{color:var(--text2);font-weight:var(--fw-semi)}
 
 /* Two columns of secondary context — Recovering and Tomorrow. Stacked as full
    width lines they left a hole in the middle of the card and then crowded the
    button; side by side they use the width the card already has. */
-.tcard-meta{display:flex;gap:var(--sp-4);margin-top:var(--sp-3);min-width:0}
-.tcard-meta-col{flex:1;min-width:0}
-.tcard-meta-val{font-size:var(--fs-sm);color:var(--text2);margin-top:3px;
+.tcard-meta{display:flex;gap:var(--sp-3);margin-top:var(--sp-3);min-width:0}
+.tcard-meta-col{flex:1 1 0;min-width:0}
+.tcard-meta-val{font-size:var(--fs-lg);color:var(--text2);margin-top:var(--sp-05);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── THE DONE BAND ──
+   The row of muscles trained plus the week counter, sitting between the metrics
+   and the foot. It fills the space that was empty on the DONE card, and it is
+   the one place on the card where three separate readings share a line.
+
+   Muscle names are the content, so they get the room: the week counter is
+   flex-shrink:0 at its natural width and the muscle list takes the rest. */
+.tcard-band{display:flex;align-items:center;gap:var(--sp-2);
+  margin-top:var(--sp-3);min-width:0}
+.tcard-tags{display:flex;gap:var(--sp-1);min-width:0;overflow:hidden;flex:1 1 auto}
+/* A trained muscle is a fact about today, not a category — so the tag is a
+   neutral outline, not one of the six retired category hues. Colour still means
+   measurement; this is a label. */
+.tcard-tag{flex-shrink:0;padding:3px 9px;border-radius:var(--r-pill);
+  border:1px solid var(--border2);background:rgba(255,255,255,0.03);
+  font-size:var(--fs-sm);font-weight:var(--fw-semi);color:var(--text2);
+  letter-spacing:0.2px;white-space:nowrap}
+/* n / 7 as a reading, not a sentence. The numerator is the display face because
+   it is the number that changes; the /7 is fixed and stays quiet. */
+.tcard-week{flex-shrink:0;margin-left:auto;display:flex;align-items:baseline;
+  gap:4px;font-size:var(--fs-sm);color:var(--muted);
+  font-weight:var(--fw-semi);letter-spacing:var(--ls-label);
+  text-transform:uppercase;white-space:nowrap}
+.tcard-week b{font-family:var(--font-display);font-weight:var(--fw-semi);
+  font-size:var(--fs-2xl);line-height:1;color:var(--text);
+  letter-spacing:var(--ls-display);font-variant-numeric:tabular-nums}
 
 /* Session progress. The only bar on the card, and it measures something. */
 .tcard-bar{height:3px;border-radius:2px;background:rgba(255,255,255,0.07);
@@ -431,6 +511,18 @@ padding-top:env(safe-area-inset-top,0px);}
 .tcard-chip.is-on{color:var(--purple);border-color:var(--purple-line)}
 .tcard-chip.is-on .tcard-chip-dot{background:var(--purple)}
 .tcard-chip:active{transform:var(--btn-press)}
+
+/* The 3-minute rest timer, as a square icon button in the foot. It is a shortcut
+   to a thing that already exists (startTimer), placed where the hand already is
+   after logging a set, so it earns its place by removing a trip to the Timer
+   tab. Square and iconic rather than a labelled button: a fourth text button in
+   that row would have made the foot read as a toolbar. */
+.tcard-icon-btn{flex-shrink:0;width:36px;height:36px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  border-radius:var(--r-sm);border:1px solid var(--border2);
+  background:transparent;color:var(--sub);font-size:var(--fs-lg);
+  font-family:var(--font-sans);cursor:pointer;transition:var(--transition)}
+.tcard-icon-btn:active{transform:var(--btn-press);color:var(--text2)}
 
 .workout-chip{font-size:var(--fs-sm);font-weight:var(--fw-bold);padding:var(--sp-1) var(--sp-3);border-radius:var(--r-pill);letter-spacing:0.4px;display:inline-block;transition:var(--transition)}
 /* Chip shrunk to sit inside a denser row (session cards, the day detail) where
@@ -2483,6 +2575,39 @@ function renderToday(){
       const delta=prevVol?Math.round((vol-prevVol)/prevVol*100):null;
       const sets=logged.exercises.reduce((a,e)=>a+e.sets.length,0);
       const entry=gymLogByDate()[ds];
+
+      // ── WHAT FILLS THE BAND ──
+      // Muscles actually trained, read off the session rather than off the split
+      // name: a Chest + Biceps day where he also did calves says "Chest, Biceps,
+      // Calves", because that is what the session contains. volumeGroupsFor()
+      // returns display-cased group names already ('Front Delts', not
+      // 'front_delts'), and returns an ARRAY so a compound press credits both
+      // heads. It returns [] for anything unmapped — Abs is deliberately
+      // unmapped, since abs are tracked by the day toggle and not by sets — so
+      // an abs-only session falls through to the set-count tag below.
+      const trained=[...new Set(logged.exercises.flatMap(e=>volumeGroupsFor(e.m)))];
+      // Distinct days trained this week, not sessions: two sessions on one day
+      // is still one day out of seven. weekStartStr is the local Monday.
+      const daysThisWeek=new Set(getSessions()
+        .filter(s=>s.date>=weekStartStr&&s.date<=ds)
+        .map(s=>s.date)).size;
+
+      // Three metrics, not two. The third slot was the empty right-hand third of
+      // the card; the % delta was buried in a run-on sub line where it was the
+      // most interesting number on the card and read as the least. It is now a
+      // metric in its own right, tinted only when there is a real comparison.
+      const deltaCell=delta!==null
+        ? `<div>
+             <div class="tcard-metric-val" style="color:${
+               delta>=0?'var(--rec-ready)':'var(--text2)'}">${
+               delta>=0?'+':''}${delta}%</div>
+             <div class="tcard-metric-label">vs ${esc(fmtDate(prev.date))}</div>
+           </div>`
+        : `<div>
+             <div class="tcard-metric-val">${logged.exercises.length}</div>
+             <div class="tcard-metric-label">Exercises</div>
+           </div>`;
+
       cardBody=`
         <div class="tcard-top">
           <div>
@@ -2496,13 +2621,20 @@ function renderToday(){
             <div class="tcard-metric-label">kg volume</div>
           </div>
           <div>
-            <div class="tcard-metric-val">${entry?entry.durStr:_fmtDurShort(sets)}</div>
+            <div class="tcard-metric-val">${entry?esc(entry.durStr):_fmtDurShort(sets)}</div>
             <div class="tcard-metric-label">${entry?'at gym':sets+' sets'}</div>
           </div>
+          ${deltaCell}
         </div>
-        <div class="tcard-sub">${logged.exercises.length} exercises · ${sets} sets${
-          delta!==null?` · <b>${delta>=0?'+':''}${delta}%</b> vs ${fmtDate(prev.date)}`:''}</div>
         <div class="tcard-fill"></div>
+        <div class="tcard-band">
+          <div class="tcard-tags">${
+            trained.length
+              ? trained.slice(0,2).map(t=>`<span class="tcard-tag">${esc(t)}</span>`).join('')
+                + (trained.length>2?`<span class="tcard-tag">+${trained.length-2}</span>`:'')
+              : `<span class="tcard-tag">${sets} sets logged</span>`}</div>
+          <div class="tcard-week"><b>${daysThisWeek}</b>/7 days</div>
+        </div>
         <div class="tcard-foot" id="tcardFoot"></div>`;
     } else {
       // IDLE. What today is, what's still recovering, what's coming tomorrow,
@@ -3340,8 +3472,7 @@ function renderCalendar(){
     // ── all-time footer ──
     // The four stat boxes that used to sit above the calendar, folded into one
     // line underneath it. Gym days counts check-ins, which is the same
-    // definition the grid above uses, so the two can't disagree.    
-    
+    // definition the grid above uses, so the two can't disagree.
     const allGymDays=Object.keys(gym).length;
     const allSessions=getSessions().length;
     const allSets=getSessions().reduce(
@@ -4668,13 +4799,26 @@ function buildTodayFoot(){
     return b;
   };
 
+  // Three minutes is the rest interval this app already defaults to, so the
+  // shortcut commits to it rather than opening a picker — a picker here would be
+  // two taps to reach a thing the Timer tab already does in two taps. The Timer
+  // tab is still where a different duration comes from.
+  const timerBtn=()=>{
+    const b=mk('tcard-icon-btn','⏱',()=>startTimer(180));
+    b.title='Start 3-minute rest timer';
+    b.setAttribute('aria-label','Start 3-minute rest timer');
+    return b;
+  };
+
   if(_gymSessionStart){
     // Mid-session: logging sets and leaving are the only two things to do.
     foot.appendChild(mk('btn-ghost tcard-btn',logged?'Add sets':'Log sets',()=>quickLog(workout)));
     foot.appendChild(mk('btn-primary ripple-host tcard-btn','Check out',endGymSession));
+    foot.appendChild(timerBtn());
   } else if(logged){
-    foot.appendChild(mk('btn-ghost tcard-btn','Edit session',()=>nav('log')));
+    foot.appendChild(mk('btn-ghost tcard-btn','Edit sets',()=>nav('log')));
     foot.appendChild(mk('btn-ghost tcard-btn','Check in',startGymSession));
+    foot.appendChild(timerBtn());
   } else {
     // Idle: one primary that both starts the clock and opens the log form, so
     // arriving at the gym is a single tap instead of two. Sized to its text
